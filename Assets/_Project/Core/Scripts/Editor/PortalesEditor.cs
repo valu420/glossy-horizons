@@ -13,9 +13,41 @@ namespace GlossyHorizons.Core.EditorTools
     ///  - "Crear escenas base de zonas": arma Zone_Aqua / Zone_DarkAero / Zone_Evil con jugador,
     ///    suelo, ambiente propio y un portal de regreso al Hub (solo si la escena está vacía,
     ///    o si se confirma el reemplazo).
+    ///  - Al dar Play con el Hub abierto, si a algún panel le falta su PortalZona o su trigger
+    ///    (por ejemplo, porque la escena abierta es una versión vieja), se configuran solos.
     /// </summary>
+    [InitializeOnLoad]
     public static class PortalesEditor
     {
+        static PortalesEditor()
+        {
+            EditorApplication.playModeStateChanged += estado =>
+            {
+                if (estado != PlayModeStateChange.ExitingEditMode) return;
+                var escena = EditorSceneManager.GetActiveScene();
+                if (!escena.IsValid() || !escena.isLoaded || escena.name != "Hub") return;
+                if (FaltaConfigurar(escena)) ConfigurarHub();
+            };
+        }
+
+        /// <summary>True si algún panel del Hub no tiene PortalZona con destino o no tiene un trigger.</summary>
+        static bool FaltaConfigurar(Scene escena)
+        {
+            foreach (var z in Zonas)
+            {
+                Transform panel = null;
+                foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+                    if (t.name == z.panel && t.gameObject.scene == escena) { panel = t; break; }
+                if (panel == null) continue;   // este Hub no tiene ese panel: no hay nada que configurar
+                var portal = panel.GetComponent<PortalZona>();
+                if (portal == null || portal.escenaDestino != z.escena) return true;
+                bool trigger = false;
+                foreach (var c in panel.GetComponents<Collider>()) if (c.enabled && c.isTrigger) trigger = true;
+                if (!trigger) return true;
+            }
+            return false;
+        }
+
         const string Raiz = "Assets/_Project";
         const string CarpetaMat = Raiz + "/Core/Materials/Portales";
         const string PrefabJugador = Raiz + "/Player/Prefabs/Player_Gel.prefab";

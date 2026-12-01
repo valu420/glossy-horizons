@@ -45,7 +45,9 @@ public static partial class LookFrutiger
             EditorUtility.SetDirty(m);
             return m;
         }
-        // logo: textura con alfa, recortada (sin problemas de orden de transparencias)
+        // logo: textura con alfa, transparente (URP Unlit, como el resto de transparencias del Hub).
+        // Antes era URP Lit con recorte por alfa (_ALPHATEST_ON), el único material así en el proyecto,
+        // y Unity lo dibujaba en magenta (shader de error); por eso se cambió.
         string rutaLogo = $"{CarpetaDirigible}/T_Dirigible_Logo.png";
         var imp = AssetImporter.GetAtPath(rutaLogo) as TextureImporter;
         if (imp != null && (!imp.alphaIsTransparency || imp.wrapMode != TextureWrapMode.Clamp))
@@ -53,11 +55,19 @@ public static partial class LookFrutiger
             imp.alphaIsTransparency = true; imp.wrapMode = TextureWrapMode.Clamp; imp.mipmapEnabled = true;
             imp.maxTextureSize = 2048; imp.SaveAndReimport();
         }
-        var logo = Lit("Dirigible_logo", "#ffffff", 0.85f, 0f);
-        logo.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(rutaLogo));
-        logo.SetFloat("_AlphaClip", 1f); logo.SetFloat("_Cutoff", 0.35f); logo.EnableKeyword("_ALPHATEST_ON");
-        logo.SetOverrideTag("RenderType", "TransparentCutout");
-        logo.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+        string rutaMatLogo = $"{carpeta}/M_Dirigible_logo.mat";
+        var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+        var logoViejo = AssetDatabase.LoadAssetAtPath<Material>(rutaMatLogo);
+        if (logoViejo != null && unlit != null && logoViejo.shader != unlit)
+        {
+            // el material existente era Lit: se le cambia el shader y se limpia el recorte por alfa
+            logoViejo.shader = unlit;
+            logoViejo.DisableKeyword("_ALPHATEST_ON");
+            logoViejo.SetFloat("_AlphaClip", 0f);
+            if (logoViejo.HasProperty("_AlphaToMask")) logoViejo.SetFloat("_AlphaToMask", 0f);
+        }
+        var logo = MaterialTransparente(rutaMatLogo, AssetDatabase.LoadAssetAtPath<Texture2D>(rutaLogo), false);
+        logo.SetColor("_BaseColor", Color.white);
         EditorUtility.SetDirty(logo);
 
         var vidrio = MaterialTransparente($"{carpeta}/M_Dirigible_vidrio.mat", null, true);

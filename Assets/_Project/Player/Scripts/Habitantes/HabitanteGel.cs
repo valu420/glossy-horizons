@@ -2,7 +2,7 @@
 // de Player_Gel sin controles, sin cámara, sin HUD y sin el anillo de luz (eso distingue al jugador).
 //   - Le da a AnimacionGel su "movimiento" (IMovimientoGel), así se anima igual que el jugador.
 //   - Máquina de estados (HU-39, CA4): Pasear, Detenido y Reaccionar (HU-40, ver HabitanteGel.Reacciones.cs).
-//     Quedan listos para las siguientes historias: UsarObjeto HU-41, Conversar HU-42, DeLaMano HU-43, Perseguir HU-44.
+//     Conversar (HU-42), DeLaMano (HU-43) y Perseguir (HU-44) están en HabitanteGel.Social.cs. UsarObjeto (HU-41) queda pendiente.
 //       Pasear   -> camina (a veces corre) con NavMeshAgent hasta un punto de interés, prefiriendo los caminos.
 //       Detenido -> se queda unos segundos mirando alrededor y vuelve a pasear.
 //       Reaccionar -> hace un emote en respuesta al jugador (saludar, bailar, enojarse, marearse...).
@@ -76,16 +76,23 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
         float t = Time.time;
         RevisarAnimacion(t);
         ActualizarReacciones(t);          // HU-40
+        ActualizarSocial(t);              // HU-42, HU-43, HU-44 (HabitanteGel.Social.cs)
 
         switch (estado)
         {
             case EstadoHabitante.Pasear: ActualizarPaseo(t); break;
             case EstadoHabitante.Detenido: ActualizarDetenido(t); break;
             case EstadoHabitante.Reaccionar: ActualizarReaccion(t); break;
-            default: ActualizarDetenido(t); break;     // estados de las próximas HU: por ahora, quieto
+            case EstadoHabitante.Conversar:
+            case EstadoHabitante.DeLaMano:
+            case EstadoHabitante.Perseguir:
+                if (actividad == null) Detener(Random.Range(pausa.x, pausa.y));   // la actividad ya terminó
+                break;
+            default: ActualizarDetenido(t); break;     // UsarObjeto (HU-41): por ahora, quieto
         }
 
-        VelocidadHorizontal = agente.enabled ? new Vector3(agente.velocity.x, 0f, agente.velocity.z) : Vector3.zero;
+        if (velocidadManualFrame == Time.frameCount) VelocidadHorizontal = velocidadManual;   // lo mueve su compañero (HU-43)
+        else VelocidadHorizontal = agente.enabled ? new Vector3(agente.velocity.x, 0f, agente.velocity.z) : Vector3.zero;
     }
 
     // ------------------------------------------------------------------ estados

@@ -70,6 +70,8 @@ public class PanelEmotesHUD : MonoBehaviour
         if (panel == null) return;
         var colores = FindAnyObjectByType<PanelColoresHUD>();
         if (colores != null && colores.Abierto) colores.Cerrar();   // una ventana a la vez
+        var musica = FindAnyObjectByType<PanelMusicaHUD>();
+        if (musica != null && musica.Abierto) musica.Cerrar();
         panel.SetActive(true);
     }
 

@@ -6,7 +6,8 @@
 //       Pasear   -> camina (a veces corre) con NavMeshAgent hasta un punto de interés, prefiriendo los caminos.
 //       Detenido -> se queda unos segundos mirando alrededor y vuelve a pasear.
 //       Reaccionar -> hace un emote en respuesta al jugador (saludar, bailar, enojarse, marearse...).
-//   - Rendimiento (HU-38, CA5): si está lejos de la cámara apaga su animación (sigue caminando).
+//   - Rendimiento (HU-38, CA5): si está lejos de la cámara (más de 40 m) o fuera de cámara apaga su animación
+//     (sigue caminando).
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -31,7 +32,8 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
     public float rapidezGiro = 2.5f;
 
     [Header("Rendimiento")]
-    public float distanciaAnimacion = 70f;                        // más lejos que esto no se anima
+    public float distanciaAnimacion = 40f;                        // más lejos que esto no se anima
+    const float DistanciaAnimacionMaxima = 40f;                   // tope (los prefabs guardados traían 70)
 
     // ---- IMovimientoGel
     public bool Activo => true;
@@ -47,11 +49,14 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
     AnimacionGel animacion;
     float miVelocidad, finEstado, siguienteGiro, siguienteRevision, tiempoSinAvanzar;
     float rumboBase, rumboObjetivo;
+    Renderer[] renderers;
 
     void Awake()
     {
         agente = GetComponent<NavMeshAgent>();
         animacion = GetComponent<AnimacionGel>();
+        renderers = GetComponentsInChildren<Renderer>();
+        distanciaAnimacion = Mathf.Min(distanciaAnimacion, DistanciaAnimacionMaxima);
         miVelocidad = Random.Range(velocidadCaminar.x, velocidadCaminar.y);
         siguienteRevision = Time.time + Random.Range(0f, 0.5f);
         IniciarReacciones();
@@ -156,6 +161,12 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
         var cam = Camera.main;
         if (animacion == null || cam == null) return;
         bool cerca = (cam.transform.position - transform.position).sqrMagnitude < distanciaAnimacion * distanciaAnimacion;
-        if (animacion.enabled != cerca) animacion.enabled = cerca;
+        // tampoco se anima si ninguna de sus piezas está en cámara (detrás del jugador, tapado por un edificio...)
+        bool visible = false;
+        if (cerca)
+            foreach (var r in renderers)
+                if (r != null && r.isVisible) { visible = true; break; }
+        bool animar = cerca && visible;
+        if (animacion.enabled != animar) animacion.enabled = animar;
     }
 }

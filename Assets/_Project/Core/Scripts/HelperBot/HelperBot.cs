@@ -61,6 +61,7 @@ public class HelperBot : MonoBehaviour
     bool charcoVisto;
 
     ControladorJugador jugador;
+    Camera camaraCache;
     AnimacionGel animJugador;
 
     const int EmSaludar = 0, EmBailar = 1, EmAplaudir = 2, EmPensar = 3, EmAmor = 4, EmMareado = 5, EmEnojado = 6, EmSorpresa = 7;
@@ -130,7 +131,10 @@ public class HelperBot : MonoBehaviour
         if (t >= siguienteParpadeo) { finParpadeo = t + 0.13f; siguienteParpadeo = t + Random.Range(2f, 5.5f) * (Random.value < 0.15f ? 0.1f : 1f); }
         parpadeo = t < finParpadeo ? 1f - Mathf.Abs((finParpadeo - t) / 0.13f * 2f - 1f) : 0f;
         mirada = Vector2.Lerp(mirada, miradaObjetivo, 1f - Mathf.Exp(-8f * dt));
-        cara.Actualizar(dt, parpadeo, mirada, t);
+        // la cara (textura dibujada por código) solo se redibuja si la pantalla está en cámara y cerca
+        if (pantalla == null || (pantalla.isVisible && (camaraCache == null || (camaraCache.transform.position - transform.position).sqrMagnitude < 35f * 35f)))
+            cara.Actualizar(dt, parpadeo, mirada, t);
+        if (camaraCache == null) camaraCache = Camera.main;
 
         Animar(t, dt);
     }

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5595905005364456175}
   - component: {fileID: 1402634064625712320}
   - component: {fileID: 4689273979058695526}
+  - component: {fileID: 8969361096847349534}
   m_Layer: 0
   m_Name: Player_Gel
   m_TagString: Untagged
@@ -146,6 +147,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4aafcd4446c5c3488f8766d4ef5f07b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ColorPersonaje
+  sigueAlJugador: 1
+  colorPropio: 0
 --- !u!114 &1402634064625712320
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -187,6 +190,82 @@ MonoBehaviour:
   rapidezVitrina: 5
   sensibilidadMouse: 0.12
   sensibilidadMando: 150
+--- !u!114 &8969361096847349534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1889262916038666546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63bbd69b7e44bb94db43a5a90ecfa591, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SonidosGel
+  pasos:
+  - {fileID: 8300000, guid: d28f7a778022e6741bd404993ce937e8, type: 3}
+  - {fileID: 8300000, guid: e748bd0d13f2a0d40a2ec6a7807ad574, type: 3}
+  - {fileID: 8300000, guid: cf29f5254da68d1409b72ac414a34a5a, type: 3}
+  - {fileID: 8300000, guid: c04cf0d7434d54e478510ff49c34a5e0, type: 3}
+  - {fileID: 8300000, guid: bc3a3876e53243b4bb9d6c75412b76fb, type: 3}
+  correr: {fileID: 8300000, guid: d5576b186f0d3004b8be28fd0a423f6b, type: 3}
+  correrPasto: {fileID: 8300000, guid: 983be8d7163b0ad4a98166a04cba62bd, type: 3}
+  salto: {fileID: 8300000, guid: 190ac71ccb4722c40a95cb2e38ea568e, type: 3}
+  aterrizar: {fileID: 8300000, guid: 9c19c67562ec6854eb4837e172a1ade9, type: 3}
+  roncar: {fileID: 8300000, guid: 9882dac6719ed1b47a9c5e1fbe8166d3, type: 3}
+  saludar:
+  - {fileID: 8300000, guid: 1c3de85d1d29bf34daa4c6060eb635f9, type: 3}
+  - {fileID: 8300000, guid: 93df991660368dc408ae8783f2cce823, type: 3}
+  - {fileID: 8300000, guid: 9edc784acfc7b2d4e9ffe50f2a3ee77b, type: 3}
+  bailar: []
+  aplaudir:
+  - {fileID: 8300000, guid: 8d85d43c8c10bb14c8fc62f58ad90b06, type: 3}
+  - {fileID: 8300000, guid: afa066b8644dfe442bca4ec1183d8085, type: 3}
+  pensar:
+  - {fileID: 8300000, guid: aaa4dab91d73cb14f92fdbf53f7cbdee, type: 3}
+  - {fileID: 8300000, guid: 465e35bcc64c4034babc4660153b6627, type: 3}
+  - {fileID: 8300000, guid: c012e86ebcdef2f4ba6feae5fb726aae, type: 3}
+  amor:
+  - {fileID: 8300000, guid: afae1a1bc8872f045ba0fcb5d3a4d2bb, type: 3}
+  - {fileID: 8300000, guid: ffecacae49e7d3d469210ed9b9ef5c8c, type: 3}
+  - {fileID: 8300000, guid: 4dcb014378fdc9845a70813c83437005, type: 3}
+  mareado:
+  - {fileID: 8300000, guid: ecf02ee773bd9374280d05dc8c28b228, type: 3}
+  - {fileID: 8300000, guid: 4dff64e6a1a015c46b7112dc1b041e8a, type: 3}
+  - {fileID: 8300000, guid: 10a77713f6a4e82439a2170fe550796e, type: 3}
+  enojado:
+  - {fileID: 8300000, guid: 96699210fd1168943af9a42a776be4fa, type: 3}
+  - {fileID: 8300000, guid: a4d15b5809f5f5d478cbf62a743e6123, type: 3}
+  - {fileID: 8300000, guid: 490f2c90950fb3542b76e2fd2dcadfe4, type: 3}
+  - {fileID: 8300000, guid: 02980f028cb477f4fb2365f581367b07, type: 3}
+  sorpresa:
+  - {fileID: 8300000, guid: 3089de7d2476e3440848955c262d7a10, type: 3}
+  - {fileID: 8300000, guid: ba4495d8283a12d41aba1b298b2e905f, type: 3}
+  - {fileID: 8300000, guid: b4464db51f8158f4cb7497d29431b199, type: 3}
+  - {fileID: 8300000, guid: 1882bb43d35910b40b29deebd89965b6, type: 3}
+  gelatina:
+  - {fileID: 8300000, guid: 3e6a7bb10e4a4494299b0c80c489bf60, type: 3}
+  - {fileID: 8300000, guid: 0fc28b44740940b47af9e59300050a52, type: 3}
+  volumenPasos: 0.7
+  volumenCorrer: 0.65
+  volumenSalto: 0.4
+  volumenRonquido: 0.4
+  volumenEmotes: 0.7
+  volumenSaludo: 0.35
+  volumenHabitantes: 0.75
+  distanciaMinima: 1.5
+  distanciaMaxima: 14
+  pasosAlRitmoDeLaAnimacion: 1
+  distanciaPaso: 0.55
+  minimoEnAireParaAterrizar: 0.18
+  palabrasPasto:
+  - Pasto
+  - Cesped
+  - "C\xE9sped"
+  - Grass
+  - Isla_Superficie
+  - Terreno
+  versionConfig: 5
 --- !u!1001 &1555356358160309178
 PrefabInstance:
   m_ObjectHideFlags: 0

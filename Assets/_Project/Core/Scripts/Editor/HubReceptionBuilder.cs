@@ -171,6 +171,9 @@ namespace GlossyHorizons.Core.EditorTools
             pos.y = AlturaPiso(escena, pos, rot);
             root.transform.position = pos;
 
+            // rendimiento: la recepción no se mueve (el HelperBot sí, y queda fuera)
+            EscenografiaEstatica.MarcarDebajo(root.transform);
+
             // se guarda como prefab (con su posición) y la escena queda con una instancia de él
             AssetDatabase.SaveAssets();
             PrefabUtility.SaveAsPrefabAssetAndConnect(root, RutaPrefab, InteractionMode.AutomatedAction, out bool ok);

@@ -48,6 +48,8 @@ public class PanelColoresHUD : MonoBehaviour
         }
         var emotes = FindAnyObjectByType<PanelEmotesHUD>();
         if (emotes != null && emotes.Abierto) emotes.Cerrar();      // una ventana a la vez
+        var musica = FindAnyObjectByType<PanelMusicaHUD>();
+        if (musica != null && musica.Abierto) musica.Cerrar();
         panel.SetActive(true);
         PausarJugador(jugador, true);
     }

@@ -99,6 +99,7 @@ public partial class AnimacionGel : MonoBehaviour
     Transform modelo;
     Vector3 escalaModelo;
     Pieza cabeza, cuerpo, manoI, manoD, pieI, pieD;
+    Pieza[] manos, pies;   // arreglos fijos: recorrerlos cada frame no genera basura de memoria
     Ojo[] ojos = new Ojo[0];
     Burbuja burbujaZzz, burbujaExcl;
 
@@ -124,6 +125,7 @@ public partial class AnimacionGel : MonoBehaviour
         cuerpo = Crear("Cuerpo", 0.05f);
         manoI = Crear("Brazo_L", 0.1f); manoD = Crear("Brazo_R", 0.1f);
         pieI = Crear("Pierna_L", 0.04f); pieD = Crear("Pierna_R", 0.04f);
+        manos = new[] { manoI, manoD }; pies = new[] { pieI, pieD };
         modelo = cuerpo != null ? cuerpo.t.parent : null;
         while (modelo != null && modelo.parent != transform) modelo = modelo.parent;
         if (modelo != null) escalaModelo = modelo.localScale;
@@ -376,7 +378,7 @@ public partial class AnimacionGel : MonoBehaviour
         float tiempoReal = Time.time;
         float radioCabeza = cabeza != null ? MitadAncho(cabeza.t) : 0.24f;
         ActualizarManoTomada(dt);                   // HU-43: de la mano con otro habitante
-        foreach (var m in new[] { manoI, manoD })
+        foreach (var m in manos)
         {
             if (m == null) continue;
             float f = fase + (m.lado > 0 ? 0f : Mathf.PI);
@@ -432,7 +434,7 @@ public partial class AnimacionGel : MonoBehaviour
         }
 
         // ---------- Pies ----------
-        foreach (var p in new[] { pieI, pieD })
+        foreach (var p in pies)
         {
             if (p == null) continue;
             float f = fase + (p.lado > 0 ? Mathf.PI : 0f);

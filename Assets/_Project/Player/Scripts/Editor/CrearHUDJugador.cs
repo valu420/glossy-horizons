@@ -14,7 +14,7 @@ using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.UI;
 
-public static class CrearHUDJugador
+public static partial class CrearHUDJugador
 {
     const string Sprites = "Assets/_Project/Player/UI/Sprites/";
     public const string RutaPrefab = "Assets/_Project/Player/UI/HUD_Jugador.prefab";
@@ -371,6 +371,10 @@ public static class CrearHUDJugador
         Colocar(pistaE.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(560f, 34f));
         Sombra(pistaE);
         ventanaE.gameObject.SetActive(false);   // empieza cerrada
+
+        // ---------- Música: orbe arriba a la izquierda + ventana estilo iTunes (mismo vidrio Aero) ----------
+        CrearVentanaMusica(hud.transform, fuente, aurora, spVentana, spReflejo, spCerrarVista, spCampo, spCliente,
+                           spHerramientas, spDetalles, spBoton, spBotonAzul, spEmotesBurbuja, spBrillo, spColor);
 
         // ---------- Guardar ----------
         var prefab = PrefabUtility.SaveAsPrefabAsset(hud, RutaPrefab, out bool ok);

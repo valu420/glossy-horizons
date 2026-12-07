@@ -1,0 +1,142 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GlossyHorizons.DarkAero
+{
+    /// <summary>
+    /// Moto conducible de Dark Aero. Acercarse y pulsar E para subir/bajar.
+    /// W/S acelerar/frenar, A/D girar, Espacio freno de mano.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class MotoConducible : MonoBehaviour
+    {
+        [Header("Conduccion")]
+        public float velocidadMaxima = 24f;
+        public float aceleracion = 12f;
+        public float frenado = 26f;
+        public float rozamiento = 5f;
+        public float giroMaximo = 85f;
+        public float gravedad = -20f;
+        public float distanciaSubir = 3.2f;
+        public Vector3 posAsiento = new Vector3(0f, 0.38f, -0.42f);   // donde queda sentado el personaje
+
+        [Header("Referencias")]
+        public Transform modelo;          // visual (se inclina en las curvas)
+        public Transform asiento;
+        public Transform jugador;
+
+        CharacterController cc;
+        MonoBehaviour controlJugador;
+        CharacterController ccJugador;
+        Renderer[] renderersJugador;
+        CamaraJugador camara;
+        System.Reflection.MethodInfo fijarYaw;
+        Transform padreOriginal;
+        bool montado;
+        float velocidad, velVertical, inclinacion, ultimoCambio;
+        GUIStyle estilo;
+
+        void Awake()
+        {
+            cc = GetComponent<CharacterController>();
+            // capsula baja: la camara en 3.a persona (SphereCast) no debe empezar dentro de la moto
+            cc.height = 1.0f; cc.radius = 0.5f; cc.center = new Vector3(0f, 0.5f, 0f);
+            if (jugador == null)
+            {
+                var go = GameObject.Find("Player_Gel");
+                if (go != null) jugador = go.transform;
+            }
+            if (jugador != null)
+            {
+                controlJugador = jugador.GetComponent<ControladorJugador>();
+                ccJugador = jugador.GetComponent<CharacterController>();
+                renderersJugador = jugador.GetComponentsInChildren<Renderer>(true);
+                camara = jugador.GetComponent<CamaraJugador>();
+                if (camara != null) fijarYaw = typeof(CamaraJugador).GetProperty("Yaw").GetSetMethod(true);
+            }
+        }
+
+        void Update()
+        {
+            var k = Keyboard.current; if (k == null || jugador == null) return;
+            bool cerca = !montado && (jugador.position - transform.position).sqrMagnitude < distanciaSubir * distanciaSubir;
+            if (k.eKey.wasPressedThisFrame && Time.time - ultimoCambio > 0.3f)
+            {
+                if (cerca) Subir(); else if (montado) Bajar();
+            }
+            if (montado) { Conducir(k); SeguirConCamara(); }
+            else
+            {
+                velocidad = Mathf.MoveTowards(velocidad, 0f, frenado * Time.deltaTime);
+                Mover();
+            }
+            // inclinacion en curvas
+            if (modelo != null)
+                modelo.localRotation = Quaternion.Euler(0, modelo.localEulerAngles.y, Mathf.LerpAngle(modelo.localEulerAngles.z, inclinacion, 6f * Time.deltaTime));
+        }
+
+        void Conducir(Keyboard k)
+        {
+            float acel = (k.wKey.isPressed || k.upArrowKey.isPressed ? 1f : 0f) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1f : 0f);
+            float giro = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1f : 0f) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1f : 0f);
+            if (acel > 0) velocidad += aceleracion * (1f - Mathf.Clamp01(velocidad / velocidadMaxima)) * Time.deltaTime * 2f;
+            else if (acel < 0) velocidad -= (velocidad > 0.2f ? frenado : aceleracion * 0.6f) * Time.deltaTime;
+            else velocidad = Mathf.MoveTowards(velocidad, 0f, rozamiento * Time.deltaTime);
+            if (k.spaceKey.isPressed) velocidad = Mathf.MoveTowards(velocidad, 0f, frenado * 1.5f * Time.deltaTime);
+            velocidad = Mathf.Clamp(velocidad, -velocidadMaxima * 0.3f, velocidadMaxima);
+            float factor = Mathf.Clamp01(Mathf.Abs(velocidad) / 6f);
+            transform.Rotate(0, giro * giroMaximo * factor * Mathf.Sign(velocidad == 0 ? 1 : velocidad) * Time.deltaTime, 0);
+            inclinacion = -giro * 18f * Mathf.Clamp01(Mathf.Abs(velocidad) / velocidadMaxima);
+            Mover();
+        }
+
+        void SeguirConCamara()
+        {
+            if (camara == null || fijarYaw == null) return;
+            float objetivo = transform.eulerAngles.y;
+            float k = Mathf.Clamp01(Mathf.Abs(velocidad) / 4f) * 2.5f * Time.deltaTime;
+            fijarYaw.Invoke(camara, new object[] { Mathf.LerpAngle(camara.Yaw, objetivo, k) });
+        }
+
+        void Mover()
+        {
+            if (cc.isGrounded && velVertical < 0) velVertical = -2f;
+            velVertical += gravedad * Time.deltaTime;
+            cc.Move((transform.forward * velocidad + Vector3.up * velVertical) * Time.deltaTime);
+            if (cc.velocity.sqrMagnitude < 0.04f && Mathf.Abs(velocidad) > 1f) velocidad *= 0.5f;   // choque
+        }
+
+        void Subir()
+        {
+            montado = true; ultimoCambio = Time.time;
+            if (camara != null && fijarYaw != null) fijarYaw.Invoke(camara, new object[] { transform.eulerAngles.y });
+            if (controlJugador != null) controlJugador.enabled = false;
+            if (ccJugador != null) ccJugador.enabled = false;
+            padreOriginal = jugador.parent;
+            jugador.SetParent(asiento != null ? asiento : transform, false);
+            if (asiento != null) asiento.localPosition = new Vector3(0f, posAsiento.y, posAsiento.z);
+            jugador.localPosition = Vector3.zero; jugador.localRotation = Quaternion.identity;
+        }
+
+        void Bajar()
+        {
+            montado = false; ultimoCambio = Time.time;
+            Vector3 pos = transform.position + transform.right * 1.6f + Vector3.up * 0.3f;
+            jugador.SetParent(padreOriginal, true);
+            jugador.position = pos; jugador.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
+            if (ccJugador != null) ccJugador.enabled = true;
+            if (controlJugador != null) controlJugador.enabled = true;
+        }
+
+        void OnGUI()
+        {
+            if (jugador == null) return;
+            if (estilo == null) estilo = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(0.45f, 1f, 0.55f) } };
+            bool cerca = !montado && (jugador.position - transform.position).sqrMagnitude < distanciaSubir * distanciaSubir;
+            string t = null;
+            if (cerca) t = "E  -  subir a la moto";
+            else if (montado) t = $"{Mathf.RoundToInt(Mathf.Abs(velocidad) * 3.6f)} km/h     W/S acelerar  A/D girar  Espacio freno  E bajar";
+            if (t != null) GUI.Label(new Rect(0, Screen.height - 90, Screen.width, 40), t, estilo);
+        }
+    }
+}

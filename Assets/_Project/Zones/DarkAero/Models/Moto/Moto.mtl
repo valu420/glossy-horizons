@@ -1,0 +1,45 @@
+newmtl Bike_Chasis
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extra_Buttons
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras_Back_Lights
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras_Front_Glass
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras_Front_Lights
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras_Glass_Back
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras_Glass_Front
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras_Mirror
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Extras_Screens
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Metal
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Sintetic
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Sintetic_ArmChair
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Sintetic_Board
+Kd 0.8 0.8 0.8
+
+newmtl Bike_Sintetic_Tires
+Kd 0.8 0.8 0.8
+

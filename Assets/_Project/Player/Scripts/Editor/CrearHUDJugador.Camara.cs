@@ -7,6 +7,7 @@
 //   ├ Cortina          negro del obturador al entrar
 //   ├ Visor            esquinas, cuadrícula de tercios y retícula de enfoque
 //   ├ BarraSuperior    [● MODO CÁMARA  pila  x1.0]      "Glossy Cam"      (X salir)
+//   │                  debajo de "Glossy Cam": barra de zoom W ━━●── T (HU-47)
 //   ├ PanelBotones     panel de vidrio a la derecha: Tomar foto (orbe lima) · Acercar · Alejar · Marcos
 //   ├ BarraInferior    fecha naranja (abajo a la izquierda) y ayuda de controles (abajo al centro)
 //   ├ PreviaFotos      HU-46: montón de fotos recién tomadas (tarjetas con marco perla) + "¡Foto guardada!"
@@ -21,7 +22,7 @@ using UnityEngine.UI;
 public static partial class CrearHUDJugador
 {
     /// <summary>Súbelo cada vez que cambie la interfaz de cámara: el HUD se rearma solo al abrir Unity.</summary>
-    public const int VersionUICamara = 3;   // 2: HU-46 destello y tarjeta · 3: marco perla, montón de fotos y sonido
+    public const int VersionUICamara = 4;   // 2: HU-46 destello y tarjeta · 3: marco perla, montón de fotos y sonido · 4: HU-47 zoom
 
     static readonly Color NaranjaFecha = new Color(1f, 0.58f, 0.12f);
 
@@ -113,6 +114,29 @@ public static partial class CrearHUDJugador
         Colocar(marca.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -Margen - 30f), new Vector2(420f, 50f));
         marca.fontStyle = FontStyle.BoldAndItalic;
         Resplandor(marca, new Color(0.02f, 0.2f, 0.4f, 0.6f));
+
+        // HU-47: barra de zoom "W ━━●── T" (aparece mientras se hace zoom; la anima ZoomCamara)
+        var zoomCam = hud.gameObject.AddComponent<ZoomCamara>();
+        var barraZoom = Img("BarraZoom", sup.transform, spPildora, Color.white); RebanadoCam(barraZoom); barraZoom.raycastTarget = false;
+        Colocar(barraZoom.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -Margen - 92f), new Vector2(440f, 46f));
+        var grupoZoom = barraZoom.gameObject.AddComponent<CanvasGroup>(); grupoZoom.blocksRaycasts = false; grupoZoom.alpha = 0f;
+        var gran = Txt("W", barraZoom.transform, "W", fuente, 24, Color.white, TextAnchor.MiddleCenter);
+        Colocar(gran.rectTransform, new Vector2(0f, 0.5f), new Vector2(34f, 0f), new Vector2(40f, 40f)); Sombra(gran);
+        var tele = Txt("T", barraZoom.transform, "T", fuente, 24, Color.white, TextAnchor.MiddleCenter);
+        Colocar(tele.rectTransform, new Vector2(1f, 0.5f), new Vector2(-34f, 0f), new Vector2(40f, 40f)); Sombra(tele);
+        var riel = Img("Riel", barraZoom.transform, null, new Color(1f, 1f, 1f, 0.35f)); riel.raycastTarget = false;
+        Colocar(riel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(320f, 6f));
+        var relleno = Img("Relleno", riel.transform, null, new Color(0.72f, 1f, 0.25f)); relleno.raycastTarget = false;
+        var rr = relleno.rectTransform; rr.anchorMin = rr.anchorMax = new Vector2(0f, 0.5f); rr.pivot = new Vector2(0f, 0.5f);
+        rr.anchoredPosition = Vector2.zero; rr.sizeDelta = new Vector2(0f, 6f);
+        var perilla = Img("Perilla", riel.transform, spPunto, Color.white); perilla.raycastTarget = false;
+        var rpe = perilla.rectTransform; rpe.anchorMin = rpe.anchorMax = new Vector2(0f, 0.5f); rpe.pivot = new Vector2(0.5f, 0.5f);
+        rpe.anchoredPosition = Vector2.zero; rpe.sizeDelta = new Vector2(22f, 22f);
+        zoomCam.barra = grupoZoom;
+        zoomCam.riel = riel.rectTransform;
+        zoomCam.relleno = rr;
+        zoomCam.perilla = rpe;
+        zoomCam.sonidoMotor = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Player/Audio/Camara/MotorZoom.wav");
 
         var salir = BotonCamara("BotonSalir", sup.transform, spOrbeAqua, icoSalir, spBrillo, 84f, 0.42f, null, fuente);
         var rSal = (RectTransform)salir.transform;

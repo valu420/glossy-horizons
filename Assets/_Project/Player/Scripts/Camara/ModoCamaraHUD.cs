@@ -19,7 +19,7 @@
 //   E o rueda arriba / RB            -> acercar
 //   Q o rueda abajo  / LB            -> alejar
 //   R / Y (Triangle)                 -> marcos
-// Tomar foto lo hace DisparoCamara (HU-46), en el mismo objeto.
+// Tomar foto lo hace DisparoCamara (HU-46) y el zoom ZoomCamara (HU-47), en el mismo objeto.
 // Las funciones de los botones llegan en sus propias historias (foto HU-46, zoom HU-47, marcos HU-48):
 // se conectan a los eventos TomarFoto, Acercar, Alejar y AbrirMarcos. Mientras nadie los use, el botón
 // responde (se hunde, la camarita presiona su botón) y avisa que esa función llega pronto.
@@ -58,6 +58,10 @@ public class ModoCamaraHUD : MonoBehaviour
     /// <summary>La cámara que tiene el personaje en las manos (null antes de usar el modo cámara).</summary>
     public CamaraEnManos EnManos => enManos;
     public AnimacionGel AnimJugador => animJugador;
+    public CamaraJugador CamaraJugador => camaraJugador;
+    /// <summary>true mientras se mantiene la tecla / botón del mando de acercar (HU-47: zoom continuo).</summary>
+    public bool AcercarMantenido => Activo && acercar.IsPressed();
+    public bool AlejarMantenido => Activo && alejar.IsPressed();
 
     // Eventos para las siguientes historias (HU-46, HU-47, HU-48)
     public event Action TomarFoto, Acercar, Alejar, AbrirMarcos;

@@ -67,6 +67,8 @@ public class CamaraJugador : MonoBehaviour
     public float PesoFoto => pesoFoto;
     /// <summary>Campo de visión del visor (lo cambiará el zoom, HU-47). Empieza igual al de exploración.</summary>
     public float CampoVisionFoto { get; set; }
+    /// <summary>Campo de visión de la vista de exploración (el zoom x1 del modo cámara parte de aquí).</summary>
+    public float CampoVisionExploracion => fovExploracion;
     /// <summary>
     /// true: apuntar estilo Roblox (shift lock), el mouse mueve la vista sin clic.
     /// false: como en exploración, cursor libre y la vista gira manteniendo el clic derecho.

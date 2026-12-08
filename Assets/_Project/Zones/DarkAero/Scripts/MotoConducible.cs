@@ -24,6 +24,8 @@ namespace GlossyHorizons.DarkAero
         public Transform modelo;          // visual (se inclina en las curvas)
         public Transform asiento;
         public Transform jugador;
+        public AudioClip clipMotor;
+        AudioSource srcMotor;
 
         CharacterController cc;
         MonoBehaviour controlJugador;
@@ -39,6 +41,7 @@ namespace GlossyHorizons.DarkAero
         void Awake()
         {
             cc = GetComponent<CharacterController>();
+            if (clipMotor != null) { srcMotor = gameObject.AddComponent<AudioSource>(); srcMotor.clip = clipMotor; srcMotor.loop = true; srcMotor.spatialBlend = 0.8f; srcMotor.maxDistance = 45f; srcMotor.rolloffMode = AudioRolloffMode.Linear; srcMotor.volume = 0f; srcMotor.Play(); }
             // capsula baja: la camara en 3.a persona (SphereCast) no debe empezar dentro de la moto
             cc.height = 1.0f; cc.radius = 0.5f; cc.center = new Vector3(0f, 0.5f, 0f);
             if (jugador == null)
@@ -69,6 +72,13 @@ namespace GlossyHorizons.DarkAero
             {
                 velocidad = Mathf.MoveTowards(velocidad, 0f, frenado * Time.deltaTime);
                 Mover();
+            }
+            if (srcMotor != null)
+            {
+                float v = Mathf.Clamp01(Mathf.Abs(velocidad) / velocidadMaxima);
+                float objVol = montado ? 0.05f + 0.16f * v : (Mathf.Abs(velocidad) > 0.5f ? 0.05f * v : 0f);
+                srcMotor.volume = Mathf.Lerp(srcMotor.volume, objVol, 6f * Time.deltaTime);
+                srcMotor.pitch = 0.8f + v * 0.75f;
             }
             // inclinacion en curvas
             if (modelo != null)

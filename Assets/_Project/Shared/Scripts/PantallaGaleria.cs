@@ -17,6 +17,7 @@ public class PantallaGaleria : MonoBehaviour
     public Renderer lienzo;                                  // quad que muestra la imagen (hijo de este objeto)
     public Vector2 tamanoPantalla = new Vector2(1.6f, 1f);   // tamaño de la cara de la pantalla (m)
     public float segundosPorImagen = 7f;
+    public int imagenInicial;                                // con cuál empieza (varias pantallas no van sincronizadas)
 
     [Header("Interacción")]
     public float distanciaAviso = 3.5f;
@@ -58,7 +59,7 @@ public class PantallaGaleria : MonoBehaviour
         fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         CrearVisor();
         CrearAviso();
-        Mostrar(0);
+        Mostrar(imagenInicial);
     }
 
     // ------------------------------------------------------------------ imágenes

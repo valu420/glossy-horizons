@@ -22,7 +22,7 @@ namespace GlossyHorizons.Core.EditorTools
             typeof(Rigidbody), typeof(Animator), typeof(Animation), typeof(UnityEngine.AI.NavMeshAgent), typeof(Canvas),
             typeof(ControladorJugador), typeof(HabitanteGel), typeof(AnimacionGel), typeof(HelperBot),
             typeof(BurbujasAmbiente), typeof(DirigibleVuelo), typeof(GirarLento), typeof(GloboAerostatico),
-            typeof(DolphinSwim), typeof(PantallaGaleria),
+            typeof(DolphinSwim), typeof(PantallaGaleria), typeof(MariposaCristal), typeof(AguaFlotante), typeof(CapulloMovimiento),
         };
 
         static EscenografiaEstatica()

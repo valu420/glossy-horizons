@@ -11,6 +11,9 @@
 #   T_Cam_Reticula.png retícula de enfoque
 #   T_Cam_Bateria.png  pila con 3 rayitas lima
 #   T_Cam_Punto.png    punto (se tiñe en Unity: el "REC" que parpadea)
+#   T_Cam_FotoMarco.png    HU-46: marco blanco-perla de la foto recién tomada (9-slice, borde 32)
+#   T_Cam_FotoMascara.png  HU-46: ventana redondeada donde va la foto (máscara, 9-slice, borde 20)
+#   T_Cam_FotoSombra.png   HU-46: sombra suave detrás de la tarjeta (9-slice, borde 40)
 import os
 import sys
 import numpy as np
@@ -238,6 +241,51 @@ def punto():
     guardar(img, "T_Cam_Punto", W, W)
 
 
+# ------------------------------------------------------------------ HU-46: tarjeta de la foto
+# El marco y la ventana usan el mismo centro: en Unity la ventana va con un margen igual a GROSOR_FOTO
+# (en píxeles del sprite) y su radio coincide con el radio interior del marco, así la foto queda justa.
+GROSOR_FOTO = 10
+RADIO_FOTO = 22
+
+
+def foto_marco():
+    W = 96
+    x, y = lienzo(W, W)
+    img = vacio(W, W)
+    d = caja_redondeada(x, y, W / 2, W / 2, W - 2, W - 2, RADIO_FOTO)
+    v = (y / W)[..., None]
+    col = np.array((1.0, 1.0, 1.0), np.float32) * (1 - v) + np.array((0.86, 0.95, 0.99), np.float32) * v
+    a = cobertura(d) * 0.97
+    img[..., :3] = col * a[..., None]
+    img[..., 3] = a
+    # línea de brillo por dentro del borde exterior y contorno azul muy suave
+    mezclar(img, (1, 1, 1), cobertura(np.abs(d + 2.0) - 0.7) * 0.9)
+    mezclar(img, (0.18, 0.45, 0.70), cobertura(np.abs(d - 0.2) - 0.6) * 0.55)
+    # filo interior (alrededor de la foto)
+    di = caja_redondeada(x, y, W / 2, W / 2, W - 2 - 2 * GROSOR_FOTO, W - 2 - 2 * GROSOR_FOTO, RADIO_FOTO - GROSOR_FOTO)
+    mezclar(img, (0.55, 0.72, 0.85), cobertura(np.abs(di - 0.6) - 0.6) * 0.8)
+    guardar(img, "T_Cam_FotoMarco", W, W)
+
+
+def foto_mascara():
+    W = 64
+    r = RADIO_FOTO - GROSOR_FOTO
+    x, y = lienzo(W, W)
+    img = vacio(W, W)
+    mezclar(img, (1, 1, 1), cobertura(caja_redondeada(x, y, W / 2, W / 2, W, W, r)))
+    guardar(img, "T_Cam_FotoMascara", W, W)
+
+
+def foto_sombra():
+    W = 128
+    x, y = lienzo(W, W)
+    img = vacio(W, W)
+    a = desenfocar_alfa(cobertura(caja_redondeada(x, y, W / 2, W / 2, W - 48, W - 48, RADIO_FOTO)), 9)
+    img[..., 3] = a * 0.55
+    img[..., :3] = np.array((0.02, 0.10, 0.22), np.float32) * img[..., 3:4]
+    guardar(img, "T_Cam_FotoSombra", W, W)
+
+
 if __name__ == "__main__":
     print("Sprites del modo cámara ->", SALIDA)
     orbe("T_Cam_OrbeLima", base=(0.80, 0.95, 0.22), borde=(0.42, 0.62, 0.05), brillo_inferior=(0.97, 1.0, 0.65))
@@ -253,3 +301,6 @@ if __name__ == "__main__":
     reticula()
     bateria()
     punto()
+    foto_marco()
+    foto_mascara()
+    foto_sombra()

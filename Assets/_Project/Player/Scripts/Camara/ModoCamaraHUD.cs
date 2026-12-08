@@ -19,6 +19,7 @@
 //   E o rueda arriba / RB            -> acercar
 //   Q o rueda abajo  / LB            -> alejar
 //   R / Y (Triangle)                 -> marcos
+// Tomar foto lo hace DisparoCamara (HU-46), en el mismo objeto.
 // Las funciones de los botones llegan en sus propias historias (foto HU-46, zoom HU-47, marcos HU-48):
 // se conectan a los eventos TomarFoto, Acercar, Alejar y AbrirMarcos. Mientras nadie los use, el botón
 // responde (se hunde, la camarita presiona su botón) y avisa que esa función llega pronto.
@@ -54,6 +55,9 @@ public class ModoCamaraHUD : MonoBehaviour
     /// <summary>true mientras el modo cámara está activo (las otras ventanas no se abren).</summary>
     public static bool EnUso { get; private set; }
     public bool Activo { get; private set; }
+    /// <summary>La cámara que tiene el personaje en las manos (null antes de usar el modo cámara).</summary>
+    public CamaraEnManos EnManos => enManos;
+    public AnimacionGel AnimJugador => animJugador;
 
     // Eventos para las siguientes historias (HU-46, HU-47, HU-48)
     public event Action TomarFoto, Acercar, Alejar, AbrirMarcos;
@@ -192,6 +196,9 @@ public class ModoCamaraHUD : MonoBehaviour
             ? "Mouse fijo: muévelo para encuadrar"
             : "Mouse libre: clic derecho para encuadrar");
     }
+
+    /// <summary>El visor se cierra un instante y se vuelve a abrir (obturador al tomar una foto).</summary>
+    public void Obturar() { tCortina = 0f; }
 
     public void MostrarAviso(string texto)
     {

@@ -9,7 +9,9 @@
 //   ├ BarraSuperior    [● MODO CÁMARA  pila  x1.0]      "Glossy Cam"      (X salir)
 //   ├ PanelBotones     panel de vidrio a la derecha: Tomar foto (orbe lima) · Acercar · Alejar · Marcos
 //   ├ BarraInferior    fecha naranja (abajo a la izquierda) y ayuda de controles (abajo al centro)
-//   └ AvisoCentro      mensajes cortos
+//   ├ PreviaFotos      HU-46: montón de fotos recién tomadas (tarjetas con marco perla) + "¡Foto guardada!"
+//   ├ AvisoCentro      mensajes cortos
+//   └ Destello         HU-46: blanco del flash al tomar una foto
 using GlossyHorizons.Core.EditorTools;
 using UnityEditor;
 using UnityEditor.Events;
@@ -19,7 +21,7 @@ using UnityEngine.UI;
 public static partial class CrearHUDJugador
 {
     /// <summary>Súbelo cada vez que cambie la interfaz de cámara: el HUD se rearma solo al abrir Unity.</summary>
-    public const int VersionUICamara = 1;
+    public const int VersionUICamara = 3;   // 2: HU-46 destello y tarjeta · 3: marco perla, montón de fotos y sonido
 
     static readonly Color NaranjaFecha = new Color(1f, 0.58f, 0.12f);
 
@@ -163,6 +165,53 @@ public static partial class CrearHUDJugador
         avisoComp.aviso = aviso; avisoComp.mostrarAlHacerClic = false; avisoComp.duracion = 1.8f;
         control.avisoCentro = avisoComp;
         control.textoAvisoCentro = aviso;
+
+        // ---------- HU-46: montón de fotos recién tomadas (lo anima DisparoCamara) ----------
+        // Tarjeta = sombra + marco perla + ventana redondeada (máscara) con la foto. El marco y la ventana
+        // comparten el mismo rectángulo: la ventana va GrosorMarcoFoto hacia adentro y su radio coincide con
+        // el radio interior del marco (ver ArteFuente/UI/camara_ui_sprites.py), así la foto queda justa.
+        const float GrosorMarcoFoto = 10f;
+        var disparo = hud.gameObject.AddComponent<DisparoCamara>();
+        var previa = new GameObject("PreviaFotos", typeof(RectTransform));
+        previa.transform.SetParent(raiz.transform, false);
+        Estirar((RectTransform)previa.transform, 0f);
+        previa.transform.SetSiblingIndex(aviso.transform.GetSiblingIndex());   // debajo del aviso del centro
+
+        var tarjeta = new GameObject("PlantillaTarjeta", typeof(RectTransform), typeof(CanvasGroup));
+        tarjeta.transform.SetParent(previa.transform, false);
+        Colocar((RectTransform)tarjeta.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 495f));
+        tarjeta.GetComponent<CanvasGroup>().blocksRaycasts = false;
+        var sombra = Img("Sombra", tarjeta.transform, C("FotoSombra", 40f), Color.white); RebanadoCam(sombra); sombra.raycastTarget = false;
+        Estirar(sombra.rectTransform, -24f);
+        sombra.rectTransform.offsetMin += new Vector2(5f, -9f); sombra.rectTransform.offsetMax += new Vector2(5f, -9f);
+        var marcoFoto = Img("Marco", tarjeta.transform, C("FotoMarco", 32f), Color.white); RebanadoCam(marcoFoto); marcoFoto.raycastTarget = false;
+        Estirar(marcoFoto.rectTransform, 0f);
+        var ventana = Img("Ventana", tarjeta.transform, C("FotoMascara", 20f), Color.white); RebanadoCam(ventana); ventana.raycastTarget = false;
+        Estirar(ventana.rectTransform, GrosorMarcoFoto);
+        ventana.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+        var fotoGo = new GameObject("Foto", typeof(RectTransform), typeof(RawImage));
+        fotoGo.transform.SetParent(ventana.transform, false);
+        Estirar((RectTransform)fotoGo.transform, 0f);
+        fotoGo.GetComponent<RawImage>().raycastTarget = false;
+        tarjeta.SetActive(false);
+
+        var etiqueta = Img("Etiqueta", previa.transform, spPildora, Color.white); RebanadoCam(etiqueta); etiqueta.raycastTarget = false;
+        Colocar(etiqueta.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330f, 50f));
+        var check = Img("Punto", etiqueta.transform, spPunto, new Color(0.62f, 1f, 0.2f)); check.raycastTarget = false;
+        Colocar(check.rectTransform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(20f, 20f));
+        var textoGuardada = Txt("Texto", etiqueta.transform, "¡Foto guardada!", fuente, 24, Color.white, TextAnchor.MiddleCenter);
+        Colocar(textoGuardada.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14f, 0f), new Vector2(280f, 40f)); Sombra(textoGuardada);
+        textoGuardada.resizeTextForBestFit = true; textoGuardada.resizeTextMinSize = 16; textoGuardada.resizeTextMaxSize = 24;
+
+        disparo.contenedor = (RectTransform)previa.transform;
+        disparo.plantillaTarjeta = (RectTransform)tarjeta.transform;
+        disparo.etiqueta = etiqueta.rectTransform;
+        disparo.texto = textoGuardada;
+        disparo.sonidoDisparo = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Player/Audio/Camara/Obturador.wav");
+
+        var destello = Img("Destello", raiz.transform, null, new Color(1f, 1f, 1f, 0f));
+        Estirar(destello.rectTransform, 0f); destello.raycastTarget = false;
+        disparo.destello = destello;
 
         orbe.GetComponent<BotonOrbeVista>().ventana = raiz;
         raiz.SetActive(false);   // empieza oculta

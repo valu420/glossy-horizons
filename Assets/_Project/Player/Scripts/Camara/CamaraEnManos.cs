@@ -4,6 +4,7 @@
 //   - la pone entre las dos manitos, así sube y baja con ellas cuando el personaje la levanta o la guarda
 //   - aparece con un "pop" elástico y desaparece encogiéndose
 //   - se inclina un poco hacia donde se apunta (arriba / abajo)
+//   - al tomar una foto (HU-46) "patea": retrocede hacia la cara (lo hace la pose) y cabecea hacia arriba
 using UnityEngine;
 
 public class CamaraEnManos : MonoBehaviour
@@ -92,6 +93,7 @@ public class CamaraEnManos : MonoBehaviour
         Vector3 centro = Vector3.Lerp(manos, cara, subir * subir * (3f - 2f * subir));
         // hacia dónde: el lente hacia donde se apunta, la pantalla (la cara) hacia el jugador
         float incl = camaraJugador != null ? camaraJugador.Inclinacion * seguirInclinacion * peso : 0f;
+        incl -= (anim != null ? anim.ImpulsoDisparo : 0f) * 9f;     // HU-46: al disparar el lente cabecea hacia arriba
         Quaternion apunta = transform.rotation * Quaternion.Euler(incl, 0f, 0f);
         Quaternion rot = apunta * Quaternion.Euler(0f, 180f, 0f) * rotBase;
 

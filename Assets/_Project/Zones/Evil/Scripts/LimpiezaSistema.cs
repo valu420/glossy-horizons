@@ -42,6 +42,17 @@ namespace GlossyHorizons.Evil
             var estilo = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(22 * k), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             GUI.Label(caja, "VENTANAS  " + Cerradas + " / " + Total, estilo);
             GUI.color = Color.white;
+
+            var banner = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(34 * k), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            string msg = Completo ? "SISTEMA LIMPIO. Vuelve al Lobby por el portal."
+                       : (Time.timeSinceLevelLoad < 12f ? "Cierra todas las ventanas emergentes. Cuidado con las trampas." : null);
+            if (msg != null)
+            {
+                var r = new Rect(0, Screen.height - 150 * k, Screen.width, 60 * k);
+                GUI.color = new Color(0, 0, 0, 0.8f); GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), msg, banner);
+                GUI.color = Completo ? new Color(0.5f, 1f, 0.9f) : colorPrincipal; GUI.Label(r, msg, banner);
+                GUI.color = Color.white;
+            }
         }
     }
 }

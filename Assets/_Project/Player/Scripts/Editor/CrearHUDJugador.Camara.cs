@@ -1,0 +1,235 @@
+// HU-45 (épica E11 · Cámara fotográfica): arma el orbe "Cámara" del HUD y la interfaz del modo cámara.
+// Parte de CrearHUDJugador (menú Glossy Horizons > Crear HUD del jugador).
+// Estética: cámara digital de los 2000 + Frutiger Aero. Los sprites los genera ArteFuente/UI/camara_ui_sprites.py
+// (Player/UI/Sprites/Camara). La lógica está en ModoCamaraHUD (Player/Scripts/Camara).
+//
+//   ModoCamara (pantalla completa, CanvasGroup)
+//   ├ Cortina          negro del obturador al entrar
+//   ├ Visor            esquinas, cuadrícula de tercios y retícula de enfoque
+//   ├ BarraSuperior    [● MODO CÁMARA  pila  x1.0]      "Glossy Cam"      (X salir)
+//   ├ PanelBotones     panel de vidrio a la derecha: Tomar foto (orbe lima) · Acercar · Alejar · Marcos
+//   ├ BarraInferior    fecha naranja (abajo a la izquierda) y ayuda de controles (abajo al centro)
+//   └ AvisoCentro      mensajes cortos
+using GlossyHorizons.Core.EditorTools;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEngine;
+using UnityEngine.UI;
+
+public static partial class CrearHUDJugador
+{
+    /// <summary>Súbelo cada vez que cambie la interfaz de cámara: el HUD se rearma solo al abrir Unity.</summary>
+    public const int VersionUICamara = 1;
+
+    static readonly Color NaranjaFecha = new Color(1f, 0.58f, 0.12f);
+
+    static void CrearModoCamara(Transform hud, Font fuente, Sprite spBurbuja, Sprite spPersonaje, Sprite spBrillo, Vector2 posOrbe)
+    {
+        Sprite C(string n, float borde = 0f) => CargarSprite("Camara/T_Cam_" + n + ".png", Vector4.one * borde, borde == 0f);
+        var spOrbeLima = C("OrbeLima"); var spOrbeAqua = C("OrbeAqua");
+        var icoFoto = C("IcoDisparo"); var icoMas = C("IcoZoomMas"); var icoMenos = C("IcoZoomMenos");
+        var icoMarcos = C("IcoMarcos"); var icoSalir = C("IcoSalir");
+        var spPanel = C("Panel", 64f); var spPildora = C("Pildora", 28f);
+        var spEsquina = C("Esquina"); var spReticula = C("Reticula"); var spBateria = C("Bateria"); var spPunto = C("Punto");
+
+        var control = hud.gameObject.AddComponent<ModoCamaraHUD>();
+        control.versionUI = VersionUICamara;
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CamaraBotBuilder.RutaPrefab);
+        if (prefab == null) prefab = CamaraBotBuilder.CrearPrefab();
+        control.prefabCamaraMano = prefab;
+
+        // ---------- Orbe del HUD ----------
+        var orbe = Orbe("BotonCamara", hud, spBurbuja, spPersonaje, spBrillo, posOrbe);
+        UnityEventTools.AddPersistentListener(orbe.onClick, control.Alternar);
+        control.avisoNoSePuede = AvisoFlotante(orbe.transform, "¡Aquí no puedes usar la cámara!", fuente);
+
+        // ---------- Interfaz ----------
+        var raiz = new GameObject("ModoCamara", typeof(RectTransform));
+        raiz.transform.SetParent(hud, false);
+        Estirar((RectTransform)raiz.transform, 0f);
+        control.interfaz = raiz;
+        control.grupo = raiz.AddComponent<CanvasGroup>();
+
+        var cortina = Img("Cortina", raiz.transform, null, new Color(0f, 0f, 0f, 0f));
+        Estirar(cortina.rectTransform, 0f); cortina.raycastTarget = false;
+        control.cortina = cortina;
+
+        // Visor: cuadrícula de tercios, esquinas y retícula
+        var visor = new GameObject("Visor", typeof(RectTransform));
+        visor.transform.SetParent(raiz.transform, false);
+        Estirar((RectTransform)visor.transform, 0f);
+        control.visor = (RectTransform)visor.transform;
+        for (int i = 1; i <= 2; i++)
+        {
+            var v = Img("TercioV" + i, visor.transform, null, new Color(1f, 1f, 1f, 0.16f)); v.raycastTarget = false;
+            var rv = v.rectTransform; rv.anchorMin = new Vector2(i / 3f, 0f); rv.anchorMax = new Vector2(i / 3f, 1f);
+            rv.sizeDelta = new Vector2(2f, -160f); rv.anchoredPosition = Vector2.zero;
+            var h = Img("TercioH" + i, visor.transform, null, new Color(1f, 1f, 1f, 0.16f)); h.raycastTarget = false;
+            var rh = h.rectTransform; rh.anchorMin = new Vector2(0f, i / 3f); rh.anchorMax = new Vector2(1f, i / 3f);
+            rh.sizeDelta = new Vector2(-160f, 2f); rh.anchoredPosition = Vector2.zero;
+        }
+        const float Margen = 60f, TamEsq = 120f;
+        Vector2[] anclas = { new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 0f), new Vector2(1f, 0f) };
+        foreach (var an in anclas)
+        {
+            var e = Img("Esquina", visor.transform, spEsquina, new Color(1f, 1f, 1f, 0.9f)); e.raycastTarget = false;
+            var re = e.rectTransform;
+            re.anchorMin = re.anchorMax = an; re.pivot = new Vector2(0.5f, 0.5f);
+            float sx = an.x < 0.5f ? 1f : -1f, sy = an.y > 0.5f ? 1f : -1f;
+            re.anchoredPosition = new Vector2(sx * (Margen + TamEsq / 2f), -sy * (Margen + TamEsq / 2f));
+            re.sizeDelta = Vector2.one * TamEsq;
+            re.localScale = new Vector3(sx, sy, 1f);        // la "L" mira hacia su esquina
+        }
+        var ret = Img("Reticula", visor.transform, spReticula, new Color(1f, 1f, 1f, 0.85f)); ret.raycastTarget = false;
+        Colocar(ret.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(190f, 190f));
+
+        // ---------- Barra superior ----------
+        var sup = new GameObject("BarraSuperior", typeof(RectTransform));
+        sup.transform.SetParent(raiz.transform, false);
+        var rs = (RectTransform)sup.transform;
+        rs.anchorMin = new Vector2(0f, 1f); rs.anchorMax = new Vector2(1f, 1f); rs.pivot = new Vector2(0.5f, 1f);
+        rs.sizeDelta = new Vector2(0f, 150f); rs.anchoredPosition = Vector2.zero;
+        control.barraSuperior = rs;
+
+        var pild = Img("Estado", sup.transform, spPildora, Color.white); RebanadoCam(pild); pild.raycastTarget = false;
+        pild.rectTransform.anchorMin = pild.rectTransform.anchorMax = new Vector2(0f, 1f);
+        pild.rectTransform.pivot = new Vector2(0f, 0.5f);
+        pild.rectTransform.anchoredPosition = new Vector2(Margen + 30f, -Margen - 30f);
+        pild.rectTransform.sizeDelta = new Vector2(470f, 60f);
+        var rec = Img("PuntoRec", pild.transform, spPunto, new Color(1f, 0.25f, 0.3f)); rec.raycastTarget = false;
+        Colocar(rec.rectTransform, new Vector2(0f, 0.5f), new Vector2(34f, 0f), new Vector2(22f, 22f));
+        control.puntoRec = rec;
+        var modo = Txt("Modo", pild.transform, "MODO CÁMARA", fuente, 24, Color.white, TextAnchor.MiddleLeft);
+        Colocar(modo.rectTransform, new Vector2(0f, 0.5f), new Vector2(56f + 110f, 0f), new Vector2(220f, 40f)); Sombra(modo);
+        var pila = Img("Pila", pild.transform, spBateria, Color.white); pila.raycastTarget = false;
+        Colocar(pila.rectTransform, new Vector2(0f, 0.5f), new Vector2(330f, 0f), new Vector2(64f, 32f));
+        var zoom = Txt("Zoom", pild.transform, "x1.0", fuente, 24, new Color(0.85f, 1f, 0.45f), TextAnchor.MiddleLeft);
+        Colocar(zoom.rectTransform, new Vector2(0f, 0.5f), new Vector2(375f + 40f, 0f), new Vector2(80f, 40f)); Sombra(zoom);
+        control.textoZoom = zoom;
+
+        var marca = Txt("Marca", sup.transform, "Glossy Cam", fuente, 34, Color.white, TextAnchor.MiddleCenter);
+        Colocar(marca.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -Margen - 30f), new Vector2(420f, 50f));
+        marca.fontStyle = FontStyle.BoldAndItalic;
+        Resplandor(marca, new Color(0.02f, 0.2f, 0.4f, 0.6f));
+
+        var salir = BotonCamara("BotonSalir", sup.transform, spOrbeAqua, icoSalir, spBrillo, 84f, 0.42f, null, fuente);
+        var rSal = (RectTransform)salir.transform;
+        rSal.anchorMin = rSal.anchorMax = new Vector2(1f, 1f);
+        rSal.anchoredPosition = new Vector2(-Margen - 50f, -Margen - 30f);
+        control.botonSalir = salir;
+
+        // ---------- Panel de botones (derecha), como los botones lima de la CamaraBot ----------
+        const float AnchoP = 230f, AltoP = 720f;
+        var panel = Img("PanelBotones", raiz.transform, spPanel, Color.white); RebanadoCam(panel);
+        var rp = panel.rectTransform;
+        rp.anchorMin = rp.anchorMax = new Vector2(1f, 0.5f); rp.pivot = new Vector2(0.5f, 0.5f);
+        rp.anchoredPosition = new Vector2(-Margen - 40f - AnchoP / 2f, 0f); rp.sizeDelta = new Vector2(AnchoP, AltoP);
+        control.panelBotones = rp;
+        control.botonFoto = BotonEnPanel("BotonFoto", panel.transform, spOrbeLima, icoFoto, spBrillo, 156f, "Tomar foto", 250f, fuente);
+        control.botonAcercar = BotonEnPanel("BotonAcercar", panel.transform, spOrbeAqua, icoMas, spBrillo, 108f, "Acercar", 70f, fuente);
+        control.botonAlejar = BotonEnPanel("BotonAlejar", panel.transform, spOrbeAqua, icoMenos, spBrillo, 108f, "Alejar", -90f, fuente);
+        control.botonMarcos = BotonEnPanel("BotonMarcos", panel.transform, spOrbeAqua, icoMarcos, spBrillo, 108f, "Marcos", -250f, fuente);
+
+        // ---------- Barra inferior: fecha naranja y ayuda ----------
+        var inf = new GameObject("BarraInferior", typeof(RectTransform));
+        inf.transform.SetParent(raiz.transform, false);
+        var ri = (RectTransform)inf.transform;
+        ri.anchorMin = new Vector2(0f, 0f); ri.anchorMax = new Vector2(1f, 0f); ri.pivot = new Vector2(0.5f, 0f);
+        ri.sizeDelta = new Vector2(0f, 150f); ri.anchoredPosition = Vector2.zero;
+        control.barraInferior = ri;
+
+        var fecha = Txt("Fecha", inf.transform, "08  12  2026   12:00", fuente, 36, NaranjaFecha, TextAnchor.MiddleLeft);
+        fecha.fontStyle = FontStyle.Bold;
+        fecha.rectTransform.anchorMin = fecha.rectTransform.anchorMax = new Vector2(0f, 0f);
+        fecha.rectTransform.pivot = new Vector2(0f, 0.5f);
+        fecha.rectTransform.anchoredPosition = new Vector2(Margen + 40f, Margen + 34f);
+        fecha.rectTransform.sizeDelta = new Vector2(520f, 50f);
+        var brilloFecha = fecha.gameObject.AddComponent<Outline>();
+        brilloFecha.effectColor = new Color(0.55f, 0.18f, 0f, 0.55f); brilloFecha.effectDistance = new Vector2(1.5f, -1.5f);
+        control.textoFecha = fecha;
+
+        var ayudaFondo = Img("Ayuda", inf.transform, spPildora, Color.white); RebanadoCam(ayudaFondo); ayudaFondo.raycastTarget = false;
+        Colocar(ayudaFondo.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, Margen + 4f), new Vector2(1060f, 52f));
+        var ayuda = Txt("Texto", ayudaFondo.transform, "", fuente, 20, Color.white, TextAnchor.MiddleCenter);
+        Estirar(ayuda.rectTransform, 0f); Sombra(ayuda);
+        control.textoAyuda = ayuda;
+
+        // ---------- Aviso en el centro ----------
+        var aviso = Txt("AvisoCentro", raiz.transform, "", fuente, 30, Color.white, TextAnchor.MiddleCenter);
+        Colocar(aviso.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -170f), new Vector2(900f, 50f));
+        var contorno = aviso.gameObject.AddComponent<Outline>();
+        contorno.effectColor = AzulMarino; contorno.effectDistance = new Vector2(2f, -2f);
+        var avisoComp = aviso.gameObject.AddComponent<BotonProximamente>();
+        avisoComp.aviso = aviso; avisoComp.mostrarAlHacerClic = false; avisoComp.duracion = 1.8f;
+        control.avisoCentro = avisoComp;
+        control.textoAvisoCentro = aviso;
+
+        orbe.GetComponent<BotonOrbeVista>().ventana = raiz;
+        raiz.SetActive(false);   // empieza oculta
+    }
+
+    // Botón redondo de vidrio: zona de clic + brillo + Contenido (burbuja + ícono, se "hunde" al pulsarlo)
+    static Button BotonCamara(string nombre, Transform padre, Sprite spOrbe, Sprite spIcono, Sprite spBrillo, float tam,
+                              float tamIcono, string etiqueta, Font fuente)
+    {
+        var raiz = Img(nombre, padre, null, new Color(1f, 1f, 1f, 0f));
+        Colocar(raiz.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tam, tam));
+        var b = raiz.gameObject.AddComponent<Button>();
+        b.transition = Selectable.Transition.None;
+        var brillo = Img("Brillo", raiz.transform, spBrillo, new Color(1f, 1f, 1f, 0f)); brillo.raycastTarget = false;
+        Colocar(brillo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * tam * 1.45f);
+        var contenido = new GameObject("Contenido", typeof(RectTransform));
+        contenido.transform.SetParent(raiz.transform, false);
+        Estirar((RectTransform)contenido.transform, 0f);
+        var burbuja = Img("Burbuja", contenido.transform, spOrbe, Color.white); burbuja.raycastTarget = false;
+        Colocar(burbuja.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * tam);
+        var icono = Img("Icono", contenido.transform, spIcono, Color.white); icono.raycastTarget = false;
+        Colocar(icono.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * tam * tamIcono);
+        var vista = raiz.gameObject.AddComponent<BotonOrbeVista>();
+        vista.brillo = brillo; vista.personaje = icono.rectTransform; vista.escalaPersonaje = 1.12f;
+        if (!string.IsNullOrEmpty(etiqueta))
+        {
+            var t = Txt("Etiqueta", raiz.transform, etiqueta, fuente, 22, Color.white, TextAnchor.MiddleCenter);
+            Colocar(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -20f), new Vector2(200f, 32f));
+            Resplandor(t, new Color(0.02f, 0.2f, 0.4f, 0.6f));
+        }
+        return b;
+    }
+
+    static Button BotonEnPanel(string nombre, Transform panel, Sprite spOrbe, Sprite spIcono, Sprite spBrillo, float tam,
+                               string etiqueta, float y, Font fuente)
+    {
+        var b = BotonCamara(nombre, panel, spOrbe, spIcono, spBrillo, tam, 0.5f, etiqueta, fuente);
+        ((RectTransform)b.transform).anchoredPosition = new Vector2(0f, y);
+        return b;
+    }
+
+    // Los sprites de la cámara están a tamaño real (no al doble como los de Vista)
+    static void RebanadoCam(Image img)
+    {
+        img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 1f;
+    }
+}
+
+/// <summary>
+/// Si el HUD guardado no tiene el modo cámara (o es de una versión anterior), lo vuelve a armar solo al abrir Unity.
+/// </summary>
+[InitializeOnLoad]
+static class ActualizarHUDCamara
+{
+    static ActualizarHUDCamara() { EditorApplication.update += Revisar; }
+
+    static void Revisar()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+        EditorApplication.update -= Revisar;
+        var hud = AssetDatabase.LoadAssetAtPath<GameObject>(CrearHUDJugador.RutaPrefab);
+        if (hud == null) return;
+        var c = hud.GetComponent<ModoCamaraHUD>();
+        if (c != null && c.versionUI >= CrearHUDJugador.VersionUICamara && c.interfaz != null) return;
+        Debug.Log("[Cámara] El HUD no tiene la interfaz del modo cámara actual: lo vuelvo a crear.");
+        try { CrearHUDJugador.Crear(); }
+        catch (System.Exception e) { Debug.LogError("[Cámara] No se pudo rearmar el HUD: " + e); }
+    }
+}

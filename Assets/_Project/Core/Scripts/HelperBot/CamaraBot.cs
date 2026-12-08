@@ -13,6 +13,8 @@ using UnityEngine;
 
 public class CamaraBot : MonoBehaviour
 {
+    [HideInInspector] public int versionModelo;   // CamaraBotBuilder rearma el prefab si es de un modelo anterior
+
     [Header("Piezas (las asigna CamaraBotBuilder)")]
     public Transform cuerpo;                  // pivote "Camara": todo el cuerpo se mueve desde aquí
     public Renderer pantalla;
@@ -39,6 +41,10 @@ public class CamaraBot : MonoBehaviour
     [Header("Vida propia")]
     public Vector2 pausaIdle = new Vector2(4f, 9f);
     public float segundosParaDormir = 60f;
+
+    [Header("En manos del jugador (modo cámara, HU-45)")]
+    [Tooltip("Activado: no flota ni busca al jugador; solo mira hacia arriba (al jugador que la sostiene), cambia de cara y presiona sus botones")]
+    public bool enManos;
 
     // ---- estado
     HelperBotCara cara;
@@ -135,8 +141,19 @@ public class CamaraBot : MonoBehaviour
         float t = Time.time, dt = Time.deltaTime;
         if (dt <= 0f) return;
 
-        Percibir(t, dt);
-        VidaPropia(t);
+        if (enManos)
+        {
+            // en las manos: mira hacia arriba, a quien la sostiene, y no se duerme
+            sinJugador = 0f;
+            expresionBase = ExpresionBot.Neutral;
+            miradaObjetivo = new Vector2(0f, 0.7f);
+            giroCuerpo = Mathf.LerpAngle(giroCuerpo, 0f, 1f - Mathf.Exp(-8f * dt));
+        }
+        else
+        {
+            Percibir(t, dt);
+            VidaPropia(t);
+        }
         if (t >= finExpresion && cara.Expresion != expresionBase)
         {
             if (expresionBase != ExpresionBot.Dormido) Clic(BotonDe(expresionBase));
@@ -264,10 +281,13 @@ public class CamaraBot : MonoBehaviour
 
         if (cuerpo != null)
         {
-            cuerpo.localPosition = cuerpoBase + Vector3.up * (alturaVuelo + lev * alturaLevitacion * (dormido ? 0.4f : 1f) + salto + caida);
-            var inclinar = Quaternion.Euler(Mathf.Sin((t + fase) * w * 0.5f) * balanceo * 0.5f + (dormido ? 14f : triste ? 10f : 0f),
+            // en manos: sin vuelo ni levitación; solo un temblorcito al saltar y un ladeo muy leve
+            float vuelo = enManos ? 0f : alturaVuelo;
+            float k = enManos ? 0.1f : 1f;
+            cuerpo.localPosition = cuerpoBase + Vector3.up * (vuelo + (lev * alturaLevitacion * (dormido ? 0.4f : 1f) + salto + caida) * k);
+            var inclinar = Quaternion.Euler((Mathf.Sin((t + fase) * w * 0.5f) * balanceo * 0.5f + (dormido ? 14f : triste ? 10f : 0f)) * k,
                                             giroCuerpo,
-                                            Mathf.Sin((t + fase) * w * 0.7f) * balanceo + ladeo);
+                                            (Mathf.Sin((t + fase) * w * 0.7f) * balanceo + ladeo) * k);
             cuerpo.localRotation = Quaternion.Slerp(cuerpo.localRotation, inclinar * cuerpoRotBase, 1f - Mathf.Exp(-10f * dt));
         }
 

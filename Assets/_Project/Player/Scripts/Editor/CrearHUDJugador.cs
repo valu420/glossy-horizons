@@ -2,7 +2,7 @@
 // Menú de Unity: Glossy Horizons > Crear HUD del jugador
 // Crea Player/UI/HUD_Jugador.prefab con:
 //   - cuatro botones orbe abajo a la derecha: Color (abre Personalización), Emotes (abre Emotes),
-//     Cámara y Aeropedia (próximamente)
+//     Cámara (modo cámara, HU-45: CrearHUDJugador.Camara.cs) y Aeropedia (próximamente)
 //   - la ventana de Emotes (HU-06): 9 emotes en 3 x 3, tecla G y números 1 a 9
 //   - el cursor del mouse estilo Frutiger Aero
 //   - el panel de colores como ventana de Windows Vista / 7 (vidrio Aero, barra de direcciones,
@@ -112,8 +112,9 @@ public static partial class CrearHUDJugador
         UnityEventTools.AddPersistentListener(botonEmotes.onClick, controlEmotes.Alternar);
         controlEmotes.avisoNoSePuede = AvisoFlotante(botonEmotes.transform, "¡Ahora no puedes hacer emotes!", fuente);
 
+        // Cámara (HU-45, épica E11): entra al modo cámara (tecla F)
+        CrearModoCamara(hud.transform, fuente, spCamaraBurbuja, spCamaraPersonaje, spBrillo, new Vector2(-375f, 105f));
         // Los demás todavía no tienen función: muestran "próximamente"
-        OrbeProximamente("BotonCamara", "¡Cámara próximamente!", hud.transform, fuente, spCamaraBurbuja, spCamaraPersonaje, spBrillo, new Vector2(-375f, 105f));
         OrbeProximamente("BotonAeropedia", "¡Aeropedia próximamente!", hud.transform, fuente, spAeropediaBurbuja, spAeropediaPersonaje, spBrillo, new Vector2(-505f, 105f));
 
         // ---------- Panel: ventana de vidrio Aero con fondo vivo ----------

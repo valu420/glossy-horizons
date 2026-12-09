@@ -299,7 +299,7 @@ public partial class AnimacionGel : MonoBehaviour
         float pe = pesoEmote;
 
         // ---------- Dormir y despertar ----------
-        bool activo = sinSueno || velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco || sosteniendoCamara;
+        bool activo = sinSueno || velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco || sosteniendoCamara || montandoMoto;
         if (activo)
         {
             if (Durmiendo) Despertar();

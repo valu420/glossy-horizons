@@ -90,11 +90,12 @@ public partial class AnimacionGel
             }
         }
         // HU-45: sostener la cámara usa la misma mezcla que los emotes (ver AnimacionGel.Camara.cs)
-        bool conPose = emote >= 0 || sosteniendoCamara;
+        if (montandoMoto) tMoto += dt;                                          // moto de Dark Aero (AnimacionGel.Moto.cs)
+        bool conPose = emote >= 0 || sosteniendoCamara || montandoMoto;
         if (sosteniendoCamara) { tCamara += dt; poseCamaraVisible = true; }
         pesoEmote = Suavizar(pesoEmote, conPose ? 1f : 0f, conPose ? (sosteniendoCamara ? 7f : 10f) : 6f, dt);
         if (pesoEmote < 0.001f) { emoteMostrado = -1; poseCamaraVisible = sosteniendoCamara; }
-        pose = poseCamaraVisible ? PoseCamara(tCamara) : emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
+        pose = montandoMoto ? PoseMoto(tMoto) : poseCamaraVisible ? PoseCamara(tCamara) : emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
         ActualizarParticulas(dt);
         ActualizarEstela(dt);                       // Bailar: pentagrama en espiral con notas
         ActualizarEnojo();                          // Enojado: la cabeza se pone roja arriba

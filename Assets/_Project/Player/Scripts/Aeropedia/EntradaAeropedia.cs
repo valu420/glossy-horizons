@@ -33,8 +33,10 @@ public class EntradaAeropedia : ScriptableObject
     public int versionTexto = 1;
 
     [Header("Solo momentos (tipo momento)")]
-    [Tooltip("Nombre del objeto de la escena que se fotografía (ej. Mascota_Burbuja)")]
+    [Tooltip("Nombre del objeto de la escena que se fotografía (ej. Mascota_Burbuja). Varios separados por coma: cualquiera cuenta")]
     public string objetoEnEscena;
+    [Tooltip("El objeto se mueve (ej. delfines): el ícono lo sigue")]
+    public bool seguirObjetivo;
     [Tooltip("Altura del ícono sobre el objeto (metros)")]
     public float alturaIcono = 1.2f;
     [Tooltip("A qué distancia aparece \"¡Buen momento para tomar una foto!\"")]

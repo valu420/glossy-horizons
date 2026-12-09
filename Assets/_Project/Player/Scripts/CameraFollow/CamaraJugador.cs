@@ -507,6 +507,13 @@ public class CamaraJugador : MonoBehaviour
         rotacionFinal = rotacion;
     }
 
+    /// <summary>Apunta la cámara hacia un lado (grados, 0 = +Z) con cierta inclinación (la usa la intro al soltar al jugador).</summary>
+    public void Orientar(float yaw, float inclinacionGrados)
+    {
+        Yaw = yaw;
+        inclinacion = inclinacionGrados;
+    }
+
     public void CambiarVista(bool primeraPersona)
     {
         PrimeraPersona = primeraPersona;

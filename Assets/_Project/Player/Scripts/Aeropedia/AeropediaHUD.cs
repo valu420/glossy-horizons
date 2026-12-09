@@ -326,6 +326,7 @@ public class AeropediaHUD : MonoBehaviour
     public void Abrir()
     {
         if (estado != Estado.Inactiva || interfaz == null) return;
+        if (IntroJuego.HerramientasBloqueadas) { IntroJuego.AvisarBloqueo(); return; }   // el HelperBot la entrega en la bienvenida
         jugador = FindAnyObjectByType<ControladorJugador>();
         if (jugador == null) return;
         animJugador = jugador.GetComponent<AnimacionGel>();

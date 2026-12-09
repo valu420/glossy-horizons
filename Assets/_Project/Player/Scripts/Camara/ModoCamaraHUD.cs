@@ -129,6 +129,7 @@ public class ModoCamaraHUD : MonoBehaviour
     public void Abrir()
     {
         if (Activo || interfaz == null || AeropediaHUD.EnUso) return;
+        if (IntroJuego.HerramientasBloqueadas) { IntroJuego.AvisarBloqueo(); return; }   // el HelperBot la entrega en la bienvenida
         jugador = FindAnyObjectByType<ControladorJugador>();
         if (jugador == null) return;
         animJugador = jugador.GetComponent<AnimacionGel>();

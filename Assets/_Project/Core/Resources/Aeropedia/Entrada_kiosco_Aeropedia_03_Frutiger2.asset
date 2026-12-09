@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_Aeropedia_03_Frutiger2
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_Aeropedia_03_Frutiger2
+  zona: Hub
+  tipo: info
+  titulo: Burbujas sobre la colina
+  imagen: {fileID: 2800000, guid: 3530f1f3c72092a43b56f709eadec31d, type: 3}
+  descripcion: "Cielo azul, nubes esponjosas, una colina de pasto brillante y burbujas por todas partes; el avi\xF3n y los rascacielos de vidrio hablan de viajar y estar conectados. Paisajes as\xED sal\xEDan en fondos de pantalla, anuncios y cajas de programas de la \xE9poca. Todo se ve n\xEDtido, saturado y lleno de luz, como si el d\xEDa siempre estuviera reci\xE9n empezando."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes del kiosco de la Aeropedia, en el lobby del Glossy Hub. Ac\xE9rcate y presiona E."
+  orden: 3
+  versionTexto: 3
+  objetoEnEscena: 
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

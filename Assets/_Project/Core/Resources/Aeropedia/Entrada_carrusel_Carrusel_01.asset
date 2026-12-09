@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_carrusel_Carrusel_01
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: carrusel_Carrusel_01
+  zona: Mariposario
+  tipo: info
+  titulo: Monarca entre el pasto
+  imagen: {fileID: 2800000, guid: b7dac28682b197d46a2fe6c4a0045a0c, type: 3}
+  descripcion: "Vista desde el suelo: una mariposa monarca se posa entre hojas de pasto gigantes mientras pasan gaviotas, un avi\xF3n y burbujas bajo un arco\xEDris. Mirar el cielo desde abajo, con todo n\xEDtido y brillante, es una de las tomas favoritas del Frutiger Aero. Dato real: las monarcas viajan miles de kil\xF3metros cada oto\xF1o, desde Canad\xE1 y Estados Unidos hasta los bosques de M\xE9xico."
+  colores: 
+  datoCurioso: 
+  pista: "Fotograf\xEDa el carrusel de pantallas que gira sobre el estanque del mariposario, o haz clic en una de sus pantallas."
+  orden: 41
+  versionTexto: 3
+  objetoEnEscena: 
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

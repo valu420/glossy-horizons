@@ -22,7 +22,13 @@ public class CamaraEnManos : MonoBehaviour
     Quaternion rotBase = Quaternion.identity;
     Vector3 escalaRaiz = Vector3.one;
     float escalaBase = 0.36f, tAparicion;
-    bool sosteniendo;
+    bool sosteniendo, guardando;
+    [Tooltip("Cuánto más cerca de la cara que las manos va la cámara (metros)")]
+    public float acercar = 0.12f;
+    [Tooltip("Cuánto más arriba que las manos va la cámara (metros)")]
+    public float levantar = 0.05f;
+    /// <summary>true mientras este objeto está en las manos (la pose no es de otro).</summary>
+    public bool Sosteniendo => sosteniendo;
 
     /// <summary>La CamaraBot que tiene en las manos (para que la interfaz le cambie la cara o le presione botones).</summary>
     public CamaraBot Bot { get; private set; }
@@ -43,6 +49,8 @@ public class CamaraEnManos : MonoBehaviour
     {
         if (sostener && instancia == null) Crear();
         if (sostener && !sosteniendo) tAparicion = 0f;
+        guardando = sosteniendo && !sostener;          // se ve mientras se guarda; después la pose puede ser de otro objeto
+        if (sostener && !sosteniendo && Bot != null) Bot.Apagar();   // se enciende cuando la vista llega a verla (ModoCamaraHUD)
         sosteniendo = sostener;
         if (anim != null) anim.SostenerCamara(sostener);
     }
@@ -74,7 +82,11 @@ public class CamaraEnManos : MonoBehaviour
     {
         if (instancia == null) return;
         float peso = anim != null ? anim.PesoPoseCamara : (sosteniendo ? 1f : 0f);
-        bool visible = peso > 0.02f;
+        // la pose de "sostener" la comparten la cámara y la Aeropedia: solo se ve el objeto que la pidió
+        if (peso <= 0.02f) guardando = false;
+        var otro = GetComponent<AeropediaEnManos>();
+        if (otro != null && otro.Sosteniendo) guardando = false;   // ya lo tomó el otro objeto
+        bool visible = peso > 0.02f && (sosteniendo || guardando);
         if (instancia.activeSelf != visible) instancia.SetActive(visible);
         if (!visible) return;
 
@@ -91,6 +103,9 @@ public class CamaraEnManos : MonoBehaviour
         Vector3 cara = anim != null ? anim.PuntoCamaraMundo : manos;
         float subir = Mathf.Clamp01(peso);
         Vector3 centro = Vector3.Lerp(manos, cara, subir * subir * (3f - 2f * subir));
+        // las manos la toman por detrás y por abajo: no tapan la pantalla (la que mira el personaje)
+        float k = subir * subir * (3f - 2f * subir);
+        centro += (-transform.forward * acercar + Vector3.up * levantar) * k;
         // hacia dónde: el lente hacia donde se apunta, la pantalla (la cara) hacia el jugador
         float incl = camaraJugador != null ? camaraJugador.Inclinacion * seguirInclinacion * peso : 0f;
         incl -= (anim != null ? anim.ImpulsoDisparo : 0f) * 9f;     // HU-46: al disparar el lente cabecea hacia arriba

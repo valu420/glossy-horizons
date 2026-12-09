@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_Aeropedia_02_Frutiger1
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_Aeropedia_02_Frutiger1
+  zona: Hub
+  tipo: info
+  titulo: Ciudad y planeta verde
+  imagen: {fileID: 2800000, guid: 34c8bfa33b6b035499f5a27381b85012, type: 3}
+  descripcion: "Un globo terr\xE1queo de vidrio verde flota sobre una ciudad junto al lago, con un camino de pasto y globos aerost\xE1ticos en el cielo. Es la idea central del Frutiger Aero: la tecnolog\xEDa y la naturaleza no compiten, conviven. Las ciudades del futuro se imaginaban limpias, de vidrio y rodeadas de verde. Hoy mucha gente recuerda estas im\xE1genes como \xABel futuro que nos prometieron\xBB, y por eso la est\xE9tica volvi\xF3 con tanta fuerza."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes del kiosco de la Aeropedia, en el lobby del Glossy Hub. Ac\xE9rcate y presiona E."
+  orden: 2
+  versionTexto: 3
+  objetoEnEscena: 
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

@@ -51,8 +51,19 @@ public class CamaraJugador : MonoBehaviour
     [Tooltip("Punto por encima del hombro por el que pasa la vista al entrar y salir (x derecha, y arriba, z adelante)")]
     public Vector3 hombroFoto = new Vector3(0.75f, 0.55f, -1.0f);
     public float duracionTransicionFoto = 1.0f;
+    [Tooltip("Al sacar la cámara: distancia desde la que se ve su pantalla encenderse (metros)")]
+    public float distanciaMirarCamara = 0.42f;
     public float inclinacionMinFoto = -60f;
     public float inclinacionMaxFoto = 70f;
+
+    [Header("Aeropedia (E12, HU-49)")]
+    public float duracionAeropedia = 1.5f;
+    [Tooltip("Punto detrás del hombro por el que pasa la vista antes de entrar a la pantalla (x derecha, y arriba, z adelante)")]
+    public Vector3 hombroAeropedia = new Vector3(0.45f, 0.4f, -0.8f);
+    [Tooltip("Parte del alto de la vista que ocupa la pantalla al final (de ahí sale la ventana de la Aeropedia)")]
+    public float altoPantallaEnVista = 1.0f;
+    [Tooltip("Mientras se despliega y se enciende: parte del alto de la vista que ocupa la pantalla (se ve el aparato entero)")]
+    public float altoPantallaMirando = 0.36f;
 
     [Header("Sensibilidad")]
     public float sensibilidadMouse = 0.12f;   // grados por píxel
@@ -65,6 +76,14 @@ public class CamaraJugador : MonoBehaviour
     public bool ModoFotoActivo => foto;
     /// <summary>0 = vista de exploración, 1 = dentro del visor (avanza durante la transición).</summary>
     public float PesoFoto => pesoFoto;
+    /// <summary>
+    /// HU-45: al sacar la cámara la vista se detiene frente a su pantalla (PesoFoto = 0.5) mientras se enciende, carga y
+    /// sonríe; ModoCamaraHUD la deja entrar al visor con EntrarVisorFoto = true.
+    /// </summary>
+    public bool EntrarVisorFoto { get; set; } = true;
+    /// <summary>La camarita que sostiene el personaje (la pone ModoCamaraHUD): la vista mira su pantalla.</summary>
+    public CamaraBot BotEnManos { get; set; }
+    Vector3 fotoCentroSuave; bool fotoSuaveListo, cabezaOcultaFoto;
     /// <summary>Campo de visión del visor (lo cambiará el zoom, HU-47). Empieza igual al de exploración.</summary>
     public float CampoVisionFoto { get; set; }
     /// <summary>Campo de visión de la vista de exploración (el zoom x1 del modo cámara parte de aquí).</summary>
@@ -93,6 +112,22 @@ public class CamaraJugador : MonoBehaviour
     float pesoFoto, inclinacionAntesDeFoto, fovExploracion;
     Vector3 posEntradaFoto; Quaternion rotEntradaFoto;
     float alturaOjos = 1.35f;
+
+    // Aeropedia
+    bool aero, primeraAntesDeAero, volverAPrimeraAero;
+    float pesoAero;
+    AeropediaDispositivo aeroDispositivo;
+    Vector3 posEntradaAero; Quaternion rotEntradaAero;
+    /// <summary>0 = vista de exploración, 1 = frente a la pantalla de la Aeropedia.</summary>
+    public float PesoAeropedia => pesoAero;
+    /// <summary>
+    /// HU-49: la vista espera a la altura de los ojos (se ve la Aeropedia desplegarse, encenderse y sonreír) hasta que
+    /// AeropediaHUD pide entrar a la pantalla. Mientras tanto PesoAeropedia se queda en 0.5.
+    /// </summary>
+    public bool EntrarPantallaAero { get; set; }
+    const float PesoMirarAero = 0.5f;
+    Vector3 aeroCentroSuave, aeroNormalSuave, aeroArribaSuave;
+    bool aeroSuaveListo, cabezaOcultaAero;
 
     void Awake()
     {
@@ -177,9 +212,114 @@ public class CamaraJugador : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// HU-49: la vista se acerca por detrás del hombro y entra a la pantalla de la Aeropedia que el personaje
+    /// tiene en las manos (al final la pantalla llena casi todo el alto). Al salir vuelve igual que estaba.
+    /// </summary>
+    public void ModoAeropedia(bool activar, AeropediaDispositivo dispositivo)
+    {
+        if (activar == aero || cam == null) return;
+        aero = activar;
+        arrastrando = false;
+        BloquearCursor(false);                             // mouse libre para la ventana
+        posEntradaAero = cam.transform.position;
+        rotEntradaAero = cam.transform.rotation;
+        if (activar)
+        {
+            aeroDispositivo = dispositivo;
+            EntrarPantallaAero = false;
+            if (pesoAero <= 0f) { primeraAntesDeAero = PrimeraPersona; aeroSuaveListo = false; }
+            volverAPrimeraAero = false;
+            if (PrimeraPersona) CambiarVista(false);
+            cam.nearClipPlane = 0.02f;
+        }
+        else
+        {
+            volverAPrimeraAero = primeraAntesDeAero;
+            BloquearCursor(!girarConClicDerecho);
+        }
+    }
+
+    void ActualizarAeropedia()
+    {
+        float dt = Time.unscaledDeltaTime;
+        // ida: 0 -> 0.5 (mirar el aparato a la altura de los ojos), espera, 0.5 -> 1 (entrar a la pantalla). Vuelta: directo a 0.
+        float meta = aero ? (EntrarPantallaAero ? 1f : PesoMirarAero) : 0f;
+        float tramo = aero && pesoAero < PesoMirarAero ? 0.6f : 0.4f;
+        pesoAero = Mathf.MoveTowards(pesoAero, meta, dt / Mathf.Max(0.05f, duracionAeropedia * tramo * (aero ? 1f : 0.8f)));
+
+        Vector3 ojos = cabeza != null ? cabeza.position : transform.position + Vector3.up * alturaOjos;
+        Quaternion giro = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
+        // la pantalla: centro, hacia dónde mira y su alto final (si aún no aparece, un punto delante de la cara)
+        Vector3 centro = ojos + giro * new Vector3(0f, -0.12f, 0.55f), normal = giro * Vector3.back, arriba = Vector3.up;
+        float alto = 0.3f;
+        if (aeroDispositivo != null && aeroDispositivo.pantalla != null && aeroDispositivo.pantalla.gameObject.activeInHierarchy)
+        {
+            centro = aeroDispositivo.pantalla.transform.position;
+            normal = aeroDispositivo.NormalPantalla;
+            arriba = aeroDispositivo.ArribaPantalla;
+            alto = Mathf.Max(0.02f, aeroDispositivo.AltoPantallaFinal);
+        }
+        // suavizado: el aparato aparece, crece y sube; la vista lo sigue sin saltos
+        if (!aeroSuaveListo) { aeroCentroSuave = centro; aeroNormalSuave = normal; aeroArribaSuave = arriba; aeroSuaveListo = true; }
+        float k = 1f - Mathf.Exp(-dt * 12f);
+        aeroCentroSuave = Vector3.Lerp(aeroCentroSuave, centro, k);
+        aeroNormalSuave = Vector3.Slerp(aeroNormalSuave, normal, k).normalized;
+        aeroArribaSuave = Vector3.Slerp(aeroArribaSuave, arriba, k).normalized;
+        centro = aeroCentroSuave; normal = aeroNormalSuave; arriba = aeroArribaSuave;
+
+        float tanV = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        Quaternion rotPantalla = Quaternion.LookRotation(-normal, arriba);
+        // mirando: de frente a la pantalla, donde están los ojos del personaje (la cabeza se oculta, como en 1.ª persona)
+        Vector3 posMirar = centro + normal * (alto * 0.5f / tanV / Mathf.Max(0.1f, altoPantallaMirando));
+        Vector3 posCerca = centro + normal * (alto * 0.5f / tanV / Mathf.Max(0.2f, altoPantallaEnVista));
+
+        Vector3 posFuera; Quaternion rotFuera;
+        if (aero) { posFuera = posEntradaAero; rotFuera = rotEntradaAero; }
+        else CalcularTercera(0f, out posFuera, out rotFuera);
+
+        float s = pesoAero;
+        Vector3 pos; Quaternion rot;
+        if (s <= PesoMirarAero)
+        {
+            float u = Suave(s / PesoMirarAero);
+            // pasa por encima del hombro para no atravesar la cabeza
+            Vector3 hombro = ojos + giro * hombroAeropedia;
+            Vector3 a = Vector3.Lerp(posFuera, hombro, u), b = Vector3.Lerp(hombro, posMirar, u);
+            pos = Vector3.Lerp(a, b, u);
+            rot = Quaternion.Slerp(rotFuera, rotPantalla, u);
+        }
+        else
+        {
+            float u = Suave((s - PesoMirarAero) / (1f - PesoMirarAero));
+            pos = Vector3.Lerp(posMirar, posCerca, u); rot = rotPantalla;
+        }
+        cam.transform.SetPositionAndRotation(pos, rot);
+
+        // la cabeza (y su contorno) se ocultan cuando la vista llega a los ojos
+        bool ocultar = s > 0.3f;
+        if (ocultar != cabezaOcultaAero)
+        {
+            cabezaOcultaAero = ocultar;
+            foreach (var r in piezasCabeza)
+                if (r != null) r.shadowCastingMode = ocultar ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+        }
+
+        if (!aero && pesoAero <= 0f)
+        {
+            cam.nearClipPlane = nearOriginal;
+            aeroDispositivo = null;
+            aeroSuaveListo = false;
+            if (cabezaOcultaAero) { cabezaOcultaAero = false; foreach (var r in piezasCabeza) if (r != null) r.shadowCastingMode = ShadowCastingMode.On; }
+            if (volverAPrimeraAero) { volverAPrimeraAero = false; CambiarVista(true); }
+        }
+    }
+
     void LateUpdate()
     {
         if (cam == null) return;
+        if (aero || pesoAero > 0f) { ActualizarAeropedia(); return; }
         if (foto || pesoFoto > 0f) { ActualizarFoto(); return; }
         pesoVitrina = Mathf.MoveTowards(pesoVitrina, vitrina ? 1f : 0f, Time.unscaledDeltaTime * rapidezVitrina * 0.5f);
         if (vitrina)
@@ -235,7 +375,8 @@ public class CamaraJugador : MonoBehaviour
     void ActualizarFoto()
     {
         float dt = Time.unscaledDeltaTime;
-        pesoFoto = Mathf.MoveTowards(pesoFoto, foto ? 1f : 0f, dt / Mathf.Max(0.05f, duracionTransicionFoto));
+        float metaFoto = foto ? (EntrarVisorFoto ? 1f : 0.5f) : 0f;
+        pesoFoto = Mathf.MoveTowards(pesoFoto, metaFoto, dt / Mathf.Max(0.05f, duracionTransicionFoto));
 
         if (foto)
         {
@@ -277,6 +418,22 @@ public class CamaraJugador : MonoBehaviour
         Vector3 posHombro = ojos + giroYaw * hombroFoto;
         Quaternion rotHombro = Quaternion.LookRotation(ojos + giroYaw * Vector3.forward * 2.5f - posHombro);
 
+        // a mitad del camino: frente a la pantalla de la camarita (donde están los ojos del personaje)
+        Vector3 posMirar = posHombro; Quaternion rotMirar = rotHombro;
+        var bot = BotEnManos;
+        if (bot != null && bot.pantalla != null && bot.pantalla.gameObject.activeInHierarchy)
+        {
+            Vector3 centroBot = bot.pantalla.bounds.center;
+            if (!fotoSuaveListo) { fotoCentroSuave = centroBot; fotoSuaveListo = true; }
+            fotoCentroSuave = Vector3.Lerp(fotoCentroSuave, centroBot, 1f - Mathf.Exp(-dt * 12f));
+            Vector3 cabezaPos = cabeza != null ? cabeza.position : ojos;
+            Vector3 haciaOjos = cabezaPos - fotoCentroSuave;
+            if (haciaOjos.sqrMagnitude < 1e-4f) haciaOjos = -(giroYaw * Vector3.forward);
+            posMirar = fotoCentroSuave + haciaOjos.normalized * distanciaMirarCamara + Vector3.up * 0.05f;
+            rotMirar = Quaternion.LookRotation(fotoCentroSuave - posMirar, Vector3.up);
+        }
+        else fotoSuaveListo = false;
+
         // lado "exploración": al entrar, de donde estaba la vista; al salir, la tercera persona en vivo
         Vector3 posFuera; Quaternion rotFuera;
         if (foto) { posFuera = posEntradaFoto; rotFuera = rotEntradaFoto; }
@@ -284,15 +441,25 @@ public class CamaraJugador : MonoBehaviour
 
         float s = pesoFoto;
         Vector3 pos; Quaternion rot;
-        if (s < 0.5f)
+        if (s <= 0.5f)
         {
+            // pasa por encima del hombro (curva) y llega frente a la pantalla de la cámara
             float u = Suave(s / 0.5f);
-            pos = Vector3.Lerp(posFuera, posHombro, u); rot = Quaternion.Slerp(rotFuera, rotHombro, u);
+            Vector3 a = Vector3.Lerp(posFuera, posHombro, u), b = Vector3.Lerp(posHombro, posMirar, u);
+            pos = Vector3.Lerp(a, b, u); rot = Quaternion.Slerp(rotFuera, rotMirar, u);
         }
         else
         {
             float u = Suave((s - 0.5f) / 0.5f);
-            pos = Vector3.Lerp(posHombro, posVisor, u); rot = Quaternion.Slerp(rotHombro, rotVisor, u);
+            pos = Vector3.Lerp(posMirar, posVisor, u); rot = Quaternion.Slerp(rotMirar, rotVisor, u);
+        }
+        // la cabeza no tapa la camarita mientras se mira su pantalla
+        bool ocultarCabeza = s > 0.3f && bot != null;
+        if (ocultarCabeza != cabezaOcultaFoto)
+        {
+            cabezaOcultaFoto = ocultarCabeza;
+            foreach (var r in piezasCabeza)
+                if (r != null) r.shadowCastingMode = ocultarCabeza ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
         }
         cam.transform.SetPositionAndRotation(pos, rot);
         cam.fieldOfView = Mathf.Lerp(fovExploracion, CampoVisionFoto > 1f ? CampoVisionFoto : fovExploracion, Suave(s));
@@ -302,6 +469,8 @@ public class CamaraJugador : MonoBehaviour
             // terminó de salir: la vista de exploración queda como estaba
             cam.fieldOfView = fovExploracion;
             cam.nearClipPlane = nearOriginal;
+            fotoSuaveListo = false;
+            if (cabezaOcultaFoto) { cabezaOcultaFoto = false; foreach (var r in piezasCabeza) if (r != null) r.shadowCastingMode = ShadowCastingMode.On; }
             if (volverAPrimera) { volverAPrimera = false; CambiarVista(true); }
         }
     }

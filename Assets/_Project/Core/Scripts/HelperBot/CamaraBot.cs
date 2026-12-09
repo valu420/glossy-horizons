@@ -49,6 +49,42 @@ public class CamaraBot : MonoBehaviour
     // ---- estado
     HelperBotCara cara;
     Material matPantalla;
+
+    // ---- encendido al sacarla (HU-45): pantalla apagada -> chispazo de luz -> "cargando" (ojos que buscan) -> sonrisa
+    [Header("Encendido en las manos")]
+    public float duracionEncender = 0.3f;
+    public float duracionCarga = 0.7f;
+    float luz = 1f, finCarga;
+    bool encendida = true, cargando;
+    /// <summary>true cuando ya se encendió, cargó y sonrió (la vista puede entrar al visor).</summary>
+    public bool Lista => encendida && luz >= 0.999f && !cargando;
+
+    /// <summary>Deja la pantalla apagada (al sacarla de nuevo se vuelve a encender).</summary>
+    public void Apagar() { encendida = false; cargando = false; luz = 0f; PintarLuz(0f); }
+    /// <summary>Enciende la pantalla: chispazo, carga y sonrisa.</summary>
+    public void Encender() { encendida = true; }
+
+    void PintarLuz(float t)
+    {
+        if (matPantalla == null) return;
+        float chispa = luz > 0f && luz < 1f ? Mathf.Lerp(0.55f, 1f, Mathf.PerlinNoise(t * 30f, 0.7f)) : 1f;
+        matPantalla.SetColor("_BaseColor", Color.Lerp(new Color(0.02f, 0.08f, 0.12f), Color.white, luz * chispa));
+    }
+
+    void Encendido(float t, float dt)
+    {
+        float antes = luz;
+        luz = Mathf.MoveTowards(luz, encendida ? 1f : 0f, dt / Mathf.Max(0.05f, duracionEncender));
+        if (encendida && antes < 0.5f && luz >= 0.5f)
+        {
+            cargando = true;
+            finCarga = t + duracionCarga;
+            cara.CambiarExpresion(ExpresionBot.Pensando);
+            finExpresion = finCarga;
+        }
+        if (cargando && t >= finCarga) { cargando = false; Expresar(ExpresionBot.Feliz, 1.6f); }
+        if (antes != luz || (luz > 0f && luz < 1f)) PintarLuz(t);
+    }
     Vector3 cuerpoBase;
     Quaternion cuerpoRotBase;
     Vector3[] botonBase;
@@ -148,6 +184,8 @@ public class CamaraBot : MonoBehaviour
             expresionBase = ExpresionBot.Neutral;
             miradaObjetivo = new Vector2(0f, 0.7f);
             giroCuerpo = Mathf.LerpAngle(giroCuerpo, 0f, 1f - Mathf.Exp(-8f * dt));
+            Encendido(t, dt);
+            if (cargando) miradaObjetivo = new Vector2(Mathf.Sin(t * 5f), 0.2f);   // los ojos "buscan" mientras carga
         }
         else
         {
@@ -164,6 +202,7 @@ public class CamaraBot : MonoBehaviour
         parpadeo = t < finParpadeo ? 1f - Mathf.Abs((finParpadeo - t) / 0.13f * 2f - 1f) : 0f;
         mirada = Vector2.Lerp(mirada, miradaObjetivo, 1f - Mathf.Exp(-8f * dt));
         if (camaraCache == null) camaraCache = Camera.main;
+        if (luz <= 0.001f) { Animar(t, dt); return; }                          // apagada: no se dibuja la cara
         if (pantalla == null || (pantalla.isVisible && (camaraCache == null || (camaraCache.transform.position - transform.position).sqrMagnitude < 35f * 35f)))
             cara.Actualizar(dt, parpadeo, mirada, t);
 

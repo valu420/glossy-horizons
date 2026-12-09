@@ -128,7 +128,7 @@ public class ModoCamaraHUD : MonoBehaviour
 
     public void Abrir()
     {
-        if (Activo || interfaz == null) return;
+        if (Activo || interfaz == null || AeropediaHUD.EnUso) return;
         jugador = FindAnyObjectByType<ControladorJugador>();
         if (jugador == null) return;
         animJugador = jugador.GetComponent<AnimacionGel>();
@@ -153,17 +153,53 @@ public class ModoCamaraHUD : MonoBehaviour
         if (enManos == null) enManos = jugador.gameObject.AddComponent<CamaraEnManos>();
         if (enManos.prefabCamara == null) enManos.prefabCamara = prefabCamaraMano;
         enManos.Sostener(true);
-        if (enManos.Bot != null) enManos.Bot.Expresar(ExpresionBot.Emocionado, 1.6f);
+        // la vista se detiene frente a la pantalla de la camarita: se enciende, carga y sonríe; después entra al visor
+        encendidoPedido = false; tListaCamara = -1f; tEntrada = 0f;
+        if (camaraJugador != null) { camaraJugador.BotEnManos = enManos.Bot; camaraJugador.EntrarVisorFoto = enManos.Bot == null; }
 
         // el resto del HUD se oculta (se restaura tal cual al salir)
         ocultados.Clear();
         foreach (Transform hijo in transform)
-            if (hijo.gameObject != interfaz && hijo.gameObject.activeSelf) { ocultados.Add(hijo.gameObject); hijo.gameObject.SetActive(false); }
+            if (hijo.gameObject != interfaz && hijo.gameObject.activeSelf && hijo.name != "ToastAeropedia")   // el aviso de la Aeropedia sigue a la vista (HU-53)
+            { ocultados.Add(hijo.gameObject); hijo.gameObject.SetActive(false); }
 
         interfaz.SetActive(true);
         cortinaHecha = false;
         tCortina = 99f;
         ActualizarFecha();
+    }
+
+    // ---- encendido de la camarita al sacarla
+    [Tooltip("Player/Audio/Aeropedia/AntesDeHablar: el HelperBot al encenderse (el mismo de la Aeropedia); se entra al visor cuando termina")]
+    public AudioClip sonidoAntesDeHablar;
+    AudioSource fuenteEncendido;
+    bool encendidoPedido;
+    float tListaCamara = -1f, tEntrada, finSonidoCamara;
+
+    void EncenderCamarita(float dt)
+    {
+        if (camaraJugador == null || camaraJugador.EntrarVisorFoto) return;
+        tEntrada += dt;
+        var bot = enManos != null ? enManos.Bot : null;
+        if (bot == null || tEntrada > 5f) { camaraJugador.EntrarVisorFoto = true; return; }   // por si algo falla
+        if (!encendidoPedido && camaraJugador.PesoFoto >= 0.42f)
+        {
+            encendidoPedido = true; bot.Encender();
+            finSonidoCamara = tEntrada;
+            if (sonidoAntesDeHablar != null)
+            {
+                if (fuenteEncendido == null)
+                {
+                    fuenteEncendido = gameObject.AddComponent<AudioSource>();
+                    fuenteEncendido.playOnAwake = false; fuenteEncendido.spatialBlend = 0f; fuenteEncendido.ignoreListenerPause = true;
+                }
+                fuenteEncendido.PlayOneShot(sonidoAntesDeHablar, 0.85f);
+                finSonidoCamara = tEntrada + sonidoAntesDeHablar.length;
+            }
+        }
+        if (encendidoPedido && bot.Lista && tListaCamara < 0f) tListaCamara = tEntrada;
+        // entra al visor cuando sonrió un momento y terminó el sonido
+        if (tListaCamara >= 0f && tEntrada - tListaCamara >= 0.45f && tEntrada >= finSonidoCamara) camaraJugador.EntrarVisorFoto = true;
     }
 
     public void Cerrar()
@@ -234,6 +270,7 @@ public class ModoCamaraHUD : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         DetectarControl();
 
+        if (Activo) EncenderCamarita(dt);
         if (alternar.WasPressedThisFrame()) Alternar();
         else if (Activo)
         {

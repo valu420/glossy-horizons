@@ -22,8 +22,9 @@ MonoBehaviour:
   datoCurioso: 
   pista: "Una de las im\xE1genes del kiosco del vestidor, en el Glossy Hub. Ac\xE9rcate y presiona E."
   orden: 5
-  versionTexto: 3
+  versionTexto: 4
   objetoEnEscena: 
+  seguirObjetivo: 0
   alturaIcono: 1.2
   distanciaAviso: 9
   distanciaFoto: 14

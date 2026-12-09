@@ -1,0 +1,523 @@
+{
+ "especies": [
+  {
+   "nombre": "Orca",
+   "tipo": "piezas",
+   "materiales": [
+    {
+     "nombre": "Orca_Orca_Black",
+     "color": [
+      0.00802319310605526,
+      0.009134058840572834,
+      0.010960093699395657,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.6500000059604645,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Orca_Sea_Eye",
+     "color": [
+      0.0033465358428657055,
+      0.0033465358428657055,
+      0.0036765073891729116,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.9499999992549419,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Orca_Sea_Mouth",
+     "color": [
+      0.023153366521000862,
+      0.019382361322641373,
+      0.019382361322641373,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.3999999761581421,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Orca_Orca_Skin",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Orca_Color_0.png",
+     "normal": null,
+     "suave": 0.6500000059604645,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Cuerpo",
+    "Flipper_L",
+    "Flipper_R",
+    "Tail_1",
+    "Tail_2"
+   ],
+   "caras": 11112
+  },
+  {
+   "nombre": "Pez_Payaso",
+   "tipo": "piezas",
+   "materiales": [
+    {
+     "nombre": "Pez_Payaso_Skin_Clown",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Payaso_Color_0.png",
+     "normal": "Pez_Payaso_Normal_1.png",
+     "suave": 0.6500000059604645,
+     "metal": 0.05000000074505806
+    },
+    {
+     "nombre": "Pez_Payaso_Fin_Clown",
+     "color": [
+      0.8549926280975342,
+      0.1946178376674652,
+      0.01599629409611225,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.550000011920929,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Payaso_Fin_Black",
+     "color": [
+      0.012286487966775894,
+      0.011612244881689548,
+      0.011612244881689548,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.5,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Payaso_Eye",
+     "color": [
+      0.0033465358428657055,
+      0.0030352699104696512,
+      0.0027317428030073643,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.9499999992549419,
+     "metal": 0.20000000298023224
+    },
+    {
+     "nombre": "Pez_Payaso_Iris_Orange",
+     "color": [
+      0.7454041838645935,
+      0.18782077729701996,
+      0.023153366521000862,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.7999999970197678,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Payaso_Mouth",
+     "color": [
+      0.023153366521000862,
+      0.012286487966775894,
+      0.011612244881689548,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.3999999761581421,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Payaso_Gill",
+     "color": [
+      0.04817182570695877,
+      0.0423114113509655,
+      0.03433980792760849,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.3999999761581421,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Cuerpo",
+    "Fin_L",
+    "Fin_R",
+    "Tail_1",
+    "Tail_2"
+   ],
+   "caras": 4496
+  },
+  {
+   "nombre": "Pez_Loro",
+   "tipo": "piezas",
+   "materiales": [
+    {
+     "nombre": "Pez_Loro_Skin_Parrot",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Loro_Color_0.png",
+     "normal": "Pez_Loro_Normal_1.png",
+     "suave": 0.6800000071525574,
+     "metal": 0.11999999731779099
+    },
+    {
+     "nombre": "Pez_Loro_Fin_Parrot",
+     "color": [
+      0.04970656707882881,
+      0.38132601976394653,
+      0.35153260827064514,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.5999999940395355,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Loro_Fin_Parrot_Edge",
+     "color": [
+      0.7758222222328186,
+      0.1946178376674652,
+      0.2622506618499756,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.550000011920929,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Loro_Eye",
+     "color": [
+      0.0033465358428657055,
+      0.0030352699104696512,
+      0.0027317428030073643,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.9499999992549419,
+     "metal": 0.20000000298023224
+    },
+    {
+     "nombre": "Pez_Loro_Iris_Orange",
+     "color": [
+      0.7454041838645935,
+      0.18782077729701996,
+      0.023153366521000862,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.7999999970197678,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Loro_Mouth",
+     "color": [
+      0.023153366521000862,
+      0.012286487966775894,
+      0.011612244881689548,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.3999999761581421,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Loro_Gill",
+     "color": [
+      0.04817182570695877,
+      0.0423114113509655,
+      0.03433980792760849,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.3999999761581421,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Loro_Beak",
+     "color": [
+      0.7912979125976562,
+      0.8631572127342224,
+      0.8069522380828857,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.699999988079071,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Cuerpo",
+    "Fin_L",
+    "Fin_R",
+    "Tail_1",
+    "Tail_2"
+   ],
+   "caras": 4497
+  },
+  {
+   "nombre": "Pez_Cirujano_Amarillo",
+   "tipo": "piezas",
+   "materiales": [
+    {
+     "nombre": "Pez_Cirujano_Amarillo_Skin_Tang",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Cirujano_Amarillo_Color_0.png",
+     "normal": "Pez_Cirujano_Amarillo_Normal_1.png",
+     "suave": 0.6200000047683716,
+     "metal": 0.05000000074505806
+    },
+    {
+     "nombre": "Pez_Cirujano_Amarillo_Fin_Yellow",
+     "color": [
+      0.8069522380828857,
+      0.5394794940948486,
+      0.02518685907125473,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.550000011920929,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Cirujano_Amarillo_Eye",
+     "color": [
+      0.0033465358428657055,
+      0.0030352699104696512,
+      0.0027317428030073643,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.9499999992549419,
+     "metal": 0.20000000298023224
+    },
+    {
+     "nombre": "Pez_Cirujano_Amarillo_Iris_Dark",
+     "color": [
+      0.06847816705703735,
+      0.0423114113509655,
+      0.019382361322641373,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.7999999970197678,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Cirujano_Amarillo_Mouth",
+     "color": [
+      0.023153366521000862,
+      0.012286487966775894,
+      0.011612244881689548,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.3999999761581421,
+     "metal": 0.0
+    },
+    {
+     "nombre": "Pez_Cirujano_Amarillo_Fin_White",
+     "color": [
+      0.8879231214523315,
+      0.8713670969009399,
+      0.8227857351303101,
+      1.0
+     ],
+     "tex": null,
+     "normal": null,
+     "suave": 0.5,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Cuerpo",
+    "Fin_L",
+    "Fin_R",
+    "Tail_1",
+    "Tail_2"
+   ],
+   "caras": 4495
+  },
+  {
+   "nombre": "Pez_Cirujano_Azul",
+   "tipo": "onda",
+   "materiales": [
+    {
+     "nombre": "Pez_Cirujano_Azul_Material_0",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Cirujano_Azul_Color_0.png",
+     "normal": "Pez_Cirujano_Azul_Normal_1.png",
+     "suave": 0.5,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Pez_Cirujano_Azul"
+   ],
+   "caras": 3500
+  },
+  {
+   "nombre": "Pez_Angel",
+   "tipo": "onda",
+   "materiales": [
+    {
+     "nombre": "Pez_Angel_Material_0",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Angel_Color_0.png",
+     "normal": "Pez_Angel_Normal_1.png",
+     "suave": 0.5,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Pez_Angel"
+   ],
+   "caras": 3500
+  },
+  {
+   "nombre": "Pez_Leon",
+   "tipo": "onda",
+   "materiales": [
+    {
+     "nombre": "Pez_Leon_Material_0",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Leon_Color_0.png",
+     "normal": "Pez_Leon_Normal_1.png",
+     "suave": 0.5,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Pez_Leon"
+   ],
+   "caras": 3500
+  },
+  {
+   "nombre": "Pez_Mariposa",
+   "tipo": "onda",
+   "materiales": [
+    {
+     "nombre": "Pez_Mariposa_Material_0",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Mariposa_Color_0.png",
+     "normal": "Pez_Mariposa_Normal_1.png",
+     "suave": 0.5,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Pez_Mariposa"
+   ],
+   "caras": 3499
+  },
+  {
+   "nombre": "Pez_Idolo",
+   "tipo": "onda",
+   "materiales": [
+    {
+     "nombre": "Pez_Idolo_Material_0",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Idolo_Color_0.png",
+     "normal": "Pez_Idolo_Normal_1.png",
+     "suave": 0.5,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Pez_Idolo"
+   ],
+   "caras": 3499
+  },
+  {
+   "nombre": "Pez_Neon",
+   "tipo": "onda",
+   "materiales": [
+    {
+     "nombre": "Pez_Neon_Material_0",
+     "color": [
+      0.800000011920929,
+      0.800000011920929,
+      0.800000011920929,
+      1.0
+     ],
+     "tex": "Pez_Neon_Color_0.png",
+     "normal": "Pez_Neon_Normal_1.png",
+     "suave": 0.5,
+     "metal": 0.0
+    }
+   ],
+   "piezas": [
+    "Pez_Neon"
+   ],
+   "caras": 3499
+  }
+ ]
+}

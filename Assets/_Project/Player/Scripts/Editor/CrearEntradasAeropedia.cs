@@ -14,6 +14,7 @@ public static class CrearEntradasAeropedia
         public string id, zona, tipo, titulo, descripcion, colores, dato, pista, imagen, objeto;
         public int orden, version;
         public float altura, aviso, foto;
+        public bool seguir;
     }
 
     static Def[] Definiciones()
@@ -31,7 +32,7 @@ public static class CrearEntradasAeropedia
             K(2, "Aeropedia_02_Frutiger1", "Ciudad y planeta verde",
               "Un globo terráqueo de vidrio verde flota sobre una ciudad junto al lago, con un camino de pasto y globos aerostáticos en el cielo. " +
               "Es la idea central del Frutiger Aero: la tecnología y la naturaleza no compiten, conviven. Las ciudades del futuro se imaginaban limpias, de vidrio y rodeadas de verde. " +
-              "Hoy mucha gente recuerda estas imágenes como «el futuro que nos prometieron», y por eso la estética volvió con tanta fuerza.", PistaKioscoA),
+              "Hoy mucha gente recuerda estas imágenes como \"el futuro que nos prometieron\", y por eso la estética volvió con tanta fuerza.", PistaKioscoA),
             K(3, "Aeropedia_03_Frutiger2", "Burbujas sobre la colina",
               "Cielo azul, nubes esponjosas, una colina de pasto brillante y burbujas por todas partes; el avión y los rascacielos de vidrio hablan de viajar y estar conectados. " +
               "Paisajes así salían en fondos de pantalla, anuncios y cajas de programas de la época. " +
@@ -70,6 +71,36 @@ public static class CrearEntradasAeropedia
                                     "pierdes, búscalo: su sonrisa en pantalla es la señal de que todo va a estar bien.",
                       pista = "Busca el ícono de la cámara en la recepción del lobby y tómale una foto a quien te da la bienvenida.",
                       objeto = "Mascota_Burbuja", altura = 0.45f, aviso = 9f, foto = 14f },
+
+            // ---------- Hub: momentos de la piscina, los delfines y el planeta (HU-52)
+            // Datos: CARI (cari.institute/aesthetics/frutiger-aero) y Wikipedia (Frutiger Aero).
+            new Def { id = "momento_piscina_aqua", zona = "Hub", tipo = "momento", orden = 21, version = 2, titulo = "La piscina Aqua",
+                      descripcion = "Agua turquesa, baldosas brillantes, flotadores de colores y palmeras bajo un cielo sin nubes. " +
+                                    "El Consumer Aesthetics Research Institute (CARI), el grupo de investigación que le puso nombre al Frutiger Aero, " +
+                                    "registra \"Aqua\" como uno de sus nombres alternativos, igual que se llamaba Aqua el diseño de interfaz de Apple " +
+                                    "de esos años, con botones que parecían gotas de gel azul. " +
+                                    "El agua cristalina es perfecta para esta estética porque junta dos de sus ingredientes favoritos: " +
+                                    "superficies brillantes que reflejan la luz y naturaleza fresca y limpia.",
+                      pista = "Busca el ícono de la cámara sobre la piscina del Hub y fotografía su agua turquesa.",
+                      objeto = "Agua_Viva", altura = 2.6f, aviso = 14f, foto = 28f },
+
+            new Def { id = "momento_delfines_seapunk", zona = "Hub", tipo = "momento", orden = 22, version = 1, titulo = "Los delfines seapunk",
+                      descripcion = "Tres delfines nadan y saltan frente al mirador del Hub, entre corales, peces y agua cristalina. " +
+                                    "Según Wikipedia, el Frutiger Aero absorbió imágenes del seapunk, una subcultura de internet nacida en Tumblr " +
+                                    "a comienzos de los 2010, que llenaba todo de agua y peces tropicales inspirada en el videojuego Ecco the Dolphin (1992). " +
+                                    "Cuando la estética volvió a hacerse popular, el diario The Guardian contó que su etiqueta en TikTok estaba llena " +
+                                    "de videos de delfines nariz de botella saltando fuera del agua.",
+                      pista = "Desde el mirador o la playita, fotografía a uno de los delfines cuando veas el ícono de la cámara sobre él.",
+                      objeto = "Delfin_1,Delfin_2,Delfin_3", altura = 1.2f, aviso = 30f, foto = 45f, seguir = true },
+
+            new Def { id = "momento_planeta_web20", zona = "Hub", tipo = "momento", orden = 23, version = 2, titulo = "El planeta de la Web 2.0",
+                      descripcion = "Un globo terráqueo de vidrio azul, abierto en una esquina, deja caer su agua en la pileta del parque. " +
+                                    "CARI también llama a esta estética \"Web 2.0\", la época en que internet se volvió social y todos empezaron a compartir. " +
+                                    "En sus imágenes el planeta era un símbolo de un mundo conectado, y la naturaleza y la tecnología aparecían en armonía, " +
+                                    "como una utopía donde el progreso y el cuidado del ambiente podían ir juntos. " +
+                                    "El vidrio y el brillo de este globo son los mismos que CARI menciona entre sus rasgos: materiales transparentes, diseño brillante y skeuomorfismo.",
+                      pista = "En el parque del Hub hay una fuente con forma de planeta: fotografíala cuando veas el ícono de la cámara.",
+                      objeto = "Fuente_Planeta", altura = 0.6f, aviso = 12f, foto = 24f },
 
             // ---------- Mariposario: fichas de las especies (HU-51). La descripción sale de la Mariposapedia.
             M(1, "Mariposa de Cristal", "Azul, aqua, lima, rosa, ámbar y violeta: seis variantes de vidrio.",
@@ -139,17 +170,17 @@ public static class CrearEntradasAeropedia
             C(10, "Rocío y luz verde",
               "Una mariposa cola de golondrina se acerca a una ramita con gotas de agua, entre hojas, burbujas y luz verde brillante. " +
               "El agua, las plantas y la luz juntas son la fórmula perfecta del Frutiger Aero. " +
-              "Muchas mariposas se posan en charcos y piedras húmedas para beber agua con minerales, algo que se conoce como «charqueo»."),
+              "Muchas mariposas se posan en charcos y piedras húmedas para beber agua con minerales, algo que se conoce como \"charqueo\"."),
         };
     }
 
     static Def K(int orden, string imagen, string titulo, string descripcion, string pista) =>
-        new Def { id = "kiosco_" + imagen, zona = "Hub", tipo = "info", orden = orden, version = 3, titulo = titulo, descripcion = descripcion, pista = pista, imagen = imagen };
+        new Def { id = "kiosco_" + imagen, zona = "Hub", tipo = "info", orden = orden, version = 4, titulo = titulo, descripcion = descripcion, pista = pista, imagen = imagen };
 
     const string PistaCarrusel = "Fotografía el carrusel de pantallas que gira sobre el estanque del mariposario, o haz clic en una de sus pantallas.";
 
     static Def C(int n, string titulo, string descripcion) =>
-        new Def { id = CarruselAeropedia.Prefijo + "Carrusel_" + n.ToString("00"), zona = "Mariposario", tipo = "info", orden = 40 + n, version = 3,
+        new Def { id = CarruselAeropedia.Prefijo + "Carrusel_" + n.ToString("00"), zona = "Mariposario", tipo = "info", orden = 40 + n, version = 4,
                   titulo = titulo, descripcion = descripcion, pista = PistaCarrusel, imagen = "Carrusel_" + n.ToString("00") };
 
     static Def M(int orden, string nombre, string colores, string dato, string pista) =>
@@ -183,7 +214,7 @@ public static class CrearEntradasAeropedia
             e.versionTexto = version;
             e.id = d.id; e.zona = d.zona; e.tipo = d.tipo; e.titulo = d.titulo; e.descripcion = d.descripcion;
             e.colores = d.colores; e.datoCurioso = d.dato; e.pista = d.pista; e.orden = d.orden;
-            e.objetoEnEscena = d.objeto;
+            e.objetoEnEscena = d.objeto; e.seguirObjetivo = d.seguir;
             if (d.altura > 0f) e.alturaIcono = d.altura;
             if (d.aviso > 0f) e.distanciaAviso = d.aviso;
             if (d.foto > 0f) e.distanciaFoto = d.foto;

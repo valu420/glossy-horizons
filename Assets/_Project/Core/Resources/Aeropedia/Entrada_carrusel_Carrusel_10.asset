@@ -17,13 +17,14 @@ MonoBehaviour:
   tipo: info
   titulo: "Roc\xEDo y luz verde"
   imagen: {fileID: 2800000, guid: 224335bb0801b394aa13054efc0f376e, type: 3}
-  descripcion: "Una mariposa cola de golondrina se acerca a una ramita con gotas de agua, entre hojas, burbujas y luz verde brillante. El agua, las plantas y la luz juntas son la f\xF3rmula perfecta del Frutiger Aero. Muchas mariposas se posan en charcos y piedras h\xFAmedas para beber agua con minerales, algo que se conoce como \xABcharqueo\xBB."
+  descripcion: "Una mariposa cola de golondrina se acerca a una ramita con gotas de agua, entre hojas, burbujas y luz verde brillante. El agua, las plantas y la luz juntas son la f\xF3rmula perfecta del Frutiger Aero. Muchas mariposas se posan en charcos y piedras h\xFAmedas para beber agua con minerales, algo que se conoce como \"charqueo\"."
   colores: 
   datoCurioso: 
   pista: "Fotograf\xEDa el carrusel de pantallas que gira sobre el estanque del mariposario, o haz clic en una de sus pantallas."
   orden: 50
-  versionTexto: 3
+  versionTexto: 4
   objetoEnEscena: 
+  seguirObjetivo: 0
   alturaIcono: 1.2
   distanciaAviso: 9
   distanciaFoto: 14

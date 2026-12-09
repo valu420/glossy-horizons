@@ -261,6 +261,7 @@ public class AeropediaHUD : MonoBehaviour
 
     void Start()
     {
+        AmpliarInformacion(48f);
         if (ventana != null) posVentana = ventana.anchoredPosition;
 #if UNITY_WEBGL && !UNITY_EDITOR
         // en el navegador las fotos se descargan
@@ -484,7 +485,13 @@ public class AeropediaHUD : MonoBehaviour
         if (tLista >= 0f && tEstado - tLista >= 0.8f && tEstado >= finSonidoBot && !entrandoPantalla)
         {
             entrandoPantalla = true;
-            if (camaraJugador != null) camaraJugador.EntrarPantallaAero = true;
+            if (camaraJugador != null)
+            {
+                var rtL = interfaz.transform as RectTransform;
+                if (ventana != null && rtL != null && rtL.rect.width > 1f)
+                    camaraJugador.anchoVentanaAero = ventana.rect.width * ventana.localScale.x / rtL.rect.width;
+                camaraJugador.EntrarPantallaAero = true;
+            }
         }
         if (entrandoPantalla && vista >= 0.999f)
         {
@@ -502,6 +509,26 @@ public class AeropediaHUD : MonoBehaviour
             AnimarVentana(0f, true);
         }
         else if (tEstado > 9f) Guardar();                           // algo falló: no dejar al jugador atascado
+    }
+
+    /// <summary>
+    /// El panel de Información (derecha) se ensancha: la descripción quedaba pegada al borde. La ventana crece lo mismo,
+    /// así las miniaturas del centro no pierden espacio.
+    /// </summary>
+    void AmpliarInformacion(float extra)
+    {
+        if (ventana == null || detTitulo == null) return;
+        var info = detTitulo.transform.parent as RectTransform;
+        if (info == null || info.parent == null) return;
+        ventana.sizeDelta += new Vector2(extra, 0f);
+        info.offsetMin -= new Vector2(extra, 0f);
+        var centro = info.parent.Find("Centro") as RectTransform;
+        if (centro != null) centro.offsetMax -= new Vector2(extra, 0f);
+        foreach (var t in new Component[] { detTitulo, detDatos, info.Find("Separador"), botonNotaDetalle })
+            if (t != null && t.transform is RectTransform rt) rt.sizeDelta += new Vector2(extra, 0f);
+        // la descripción: un poco más de aire contra la barrita de desplazamiento
+        if (scrollDetalle != null && scrollDetalle.content != null)
+            scrollDetalle.content.sizeDelta += new Vector2(-6f, 0f);
     }
 
     /// <summary>La ventana sale de la pantalla del aparato (o vuelve a ella): misma proporción, crece hasta su tamaño.</summary>
@@ -750,7 +777,7 @@ public class AeropediaHUD : MonoBehaviour
     static string Parrafos(string s)
     {
         if (string.IsNullOrEmpty(s)) return "";
-        s = System.Text.RegularExpressions.Regex.Replace(s, @"([\.!?»])[ \t]+(?=[¡¿«A-ZÁÉÍÓÚÑ])", "$1\n\n");
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"([\.!?»""])[ \t]+(?=[¡¿«""A-ZÁÉÍÓÚÑ])", "$1\n\n");
         return System.Text.RegularExpressions.Regex.Replace(s, @"\n{3,}", "\n\n");
     }
     static string Mayuscula(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
@@ -1313,7 +1340,7 @@ public class AeropediaHUD : MonoBehaviour
         if (string.IsNullOrEmpty(d.evento)) return;
         RegistroAeropedia.FijarPortada(d.evento, ruta);
         var r = RegistroAeropedia.BuscarRegistro(d.evento);
-        MostrarAviso("Ahora es la portada de «" + (r != null ? r.titulo : "el momento") + "»");
+        MostrarAviso("Ahora es la portada de \"" + (r != null ? r.titulo : "el momento") + "\"");
         MostrarDetalles();
     }
 

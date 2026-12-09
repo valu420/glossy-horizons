@@ -22,8 +22,9 @@ MonoBehaviour:
   datoCurioso: 
   pista: "Fotograf\xEDa el carrusel de pantallas que gira sobre el estanque del mariposario, o haz clic en una de sus pantallas."
   orden: 41
-  versionTexto: 3
+  versionTexto: 4
   objetoEnEscena: 
+  seguirObjetivo: 0
   alturaIcono: 1.2
   distanciaAviso: 9
   distanciaFoto: 14

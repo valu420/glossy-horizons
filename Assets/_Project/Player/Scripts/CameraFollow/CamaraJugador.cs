@@ -64,6 +64,9 @@ public class CamaraJugador : MonoBehaviour
     public float altoPantallaEnVista = 1.0f;
     [Tooltip("Mientras se despliega y se enciende: parte del alto de la vista que ocupa la pantalla (se ve el aparato entero)")]
     public float altoPantallaMirando = 0.36f;
+    /// <summary>Ancho de la ventana de la Aeropedia (fracción del ancho de la vista). La vista se detiene donde la pantalla
+    /// del aparato mide lo mismo que la ventana: el marco del aparato queda alrededor (0 = llenar el alto).</summary>
+    [System.NonSerialized] public float anchoVentanaAero;
 
     [Header("Sensibilidad")]
     public float sensibilidadMouse = 0.12f;   // grados por píxel
@@ -273,7 +276,14 @@ public class CamaraJugador : MonoBehaviour
         Quaternion rotPantalla = Quaternion.LookRotation(-normal, arriba);
         // mirando: de frente a la pantalla, donde están los ojos del personaje (la cabeza se oculta, como en 1.ª persona)
         Vector3 posMirar = centro + normal * (alto * 0.5f / tanV / Mathf.Max(0.1f, altoPantallaMirando));
-        Vector3 posCerca = centro + normal * (alto * 0.5f / tanV / Mathf.Max(0.2f, altoPantallaEnVista));
+        float distCerca = alto * 0.5f / tanV / Mathf.Max(0.2f, altoPantallaEnVista);
+        if (anchoVentanaAero > 0.05f && aeroDispositivo != null && aeroDispositivo.AltoPantallaMundo > 1e-4f)
+        {
+            // la pantalla del aparato apenas un poco más angosta que la ventana: la ventana la tapa y se ve el marco alrededor
+            float ancho = alto * aeroDispositivo.AnchoPantallaMundo / aeroDispositivo.AltoPantallaMundo;
+            distCerca = Mathf.Max(distCerca, ancho * 0.5f / (tanV * cam.aspect * anchoVentanaAero * 0.97f));
+        }
+        Vector3 posCerca = centro + normal * distCerca;
 
         Vector3 posFuera; Quaternion rotFuera;
         if (aero) { posFuera = posEntradaAero; rotFuera = rotEntradaAero; }

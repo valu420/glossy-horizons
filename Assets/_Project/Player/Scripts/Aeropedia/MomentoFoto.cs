@@ -47,12 +47,16 @@ public class MomentoFoto : MonoBehaviour
         foreach (var e in RegistroAeropedia.Entradas)
         {
             if (e.tipo != "momento" || string.IsNullOrEmpty(e.objetoEnEscena)) continue;
-            if (activos.Exists(m => m != null && m.entrada == e)) continue;
-            var obj = GameObject.Find(e.objetoEnEscena);
-            if (obj == null) continue;
-            var go = new GameObject("MomentoFoto_" + e.id);
-            var m = go.AddComponent<MomentoFoto>();
-            m.entrada = e; m.objetivo = obj.transform; m.icono = icono; m.iconoListo = iconoListo;
+            // varios objetos separados por coma (p. ej. los tres delfines): un ícono sobre cada uno, cualquiera cuenta
+            foreach (var nombre in e.objetoEnEscena.Split(','))
+            {
+                var obj = GameObject.Find(nombre.Trim());
+                if (obj == null) continue;
+                if (activos.Exists(x => x != null && x.entrada == e && x.objetivo == obj.transform)) continue;
+                var go = new GameObject("MomentoFoto_" + e.id);
+                var m = go.AddComponent<MomentoFoto>();
+                m.entrada = e; m.objetivo = obj.transform; m.icono = icono; m.iconoListo = iconoListo;
+            }
         }
     }
 
@@ -62,22 +66,24 @@ public class MomentoFoto : MonoBehaviour
         sr.sortingOrder = 50;
         sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         sr.receiveShadows = false;
-        // encima del objeto: arriba de sus renderers
-        var rs = objetivo != null ? objetivo.GetComponentsInChildren<Renderer>() : new Renderer[0];
-        if (rs.Length > 0)
-        {
-            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
-            // los carteles de texto (CartelMundo, canvas sin renderer) también cuentan: el ícono va encima, sin taparlos
-            float arriba = b.max.y;
-            foreach (var cartel in objetivo.GetComponentsInChildren<CartelMundo>())
-                arriba = Mathf.Max(arriba, cartel.transform.position.y + cartel.tamano.y * 0.5f * cartel.transform.lossyScale.y);
-            puntoBase = new Vector3(b.center.x, arriba + (entrada != null ? entrada.alturaIcono : 0.6f), b.center.z);
-        }
-        else puntoBase = (objetivo != null ? objetivo.position : transform.position) + Vector3.up * 2f;
+        puntoBase = PuntoIcono();
         transform.position = puntoBase;
         fase = Random.value * 6f;
         listoAntes = Fotografiado;
         Pintar();
+    }
+
+    /// <summary>Encima del objeto: arriba de sus renderers (y de sus carteles).</summary>
+    Vector3 PuntoIcono()
+    {
+        var rs = objetivo != null ? objetivo.GetComponentsInChildren<Renderer>() : new Renderer[0];
+        if (rs.Length == 0) return (objetivo != null ? objetivo.position : transform.position) + Vector3.up * 2f;
+        var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+        // los carteles de texto (CartelMundo, canvas sin renderer) también cuentan: el ícono va encima, sin taparlos
+        float arriba = b.max.y;
+        foreach (var cartel in objetivo.GetComponentsInChildren<CartelMundo>())
+            arriba = Mathf.Max(arriba, cartel.transform.position.y + cartel.tamano.y * 0.5f * cartel.transform.lossyScale.y);
+        return new Vector3(b.center.x, arriba + (entrada != null ? entrada.alturaIcono : 0.6f), b.center.z);
     }
 
     void OnEnable() { if (!activos.Contains(this)) activos.Add(this); }
@@ -100,6 +106,15 @@ public class MomentoFoto : MonoBehaviour
         if (listo != listoAntes) { listoAntes = listo; golpe = 1f; Pintar(); }
         golpe = Mathf.MoveTowards(golpe, 0f, Time.deltaTime * 2.5f);
 
+        // el objeto se mueve (delfines): el ícono lo sigue, sin bajar del agua
+        if (entrada != null && entrada.seguirObjetivo)
+        {
+            var p = PuntoIcono();
+            var oc = GlossyHorizons.Core.Oceano.Instancia;
+            if (oc != null) p.y = Mathf.Max(p.y, oc.nivel + entrada.alturaIcono);
+            puntoBase = Vector3.Lerp(puntoBase, p, Time.deltaTime * 6f);
+        }
+
         // flota, late suave y siempre mira a la cámara
         float t = Time.time + fase;
         transform.position = puntoBase + Vector3.up * (Mathf.Sin(t * 2f) * 0.12f);
@@ -110,7 +125,8 @@ public class MomentoFoto : MonoBehaviour
 
         // se ve de lejos, pero no de muy lejos
         float d = Vector3.Distance(cam.transform.position, puntoBase);
-        var c = sr.color; c.a = Mathf.Clamp01((40f - d) / 8f); sr.color = c;
+        var c = sr.color; float lejos = entrada != null ? Mathf.Max(40f, entrada.distanciaFoto + 5f) : 40f;
+        c.a = Mathf.Clamp01((lejos - d) / 8f); sr.color = c;
     }
 
     // ================================================================== consultas

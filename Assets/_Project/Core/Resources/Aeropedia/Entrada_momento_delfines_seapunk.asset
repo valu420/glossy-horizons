@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_momento_delfines_seapunk
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: momento_delfines_seapunk
+  zona: Hub
+  tipo: momento
+  titulo: Los delfines seapunk
+  imagen: {fileID: 0}
+  descripcion: "Tres delfines nadan y saltan frente al mirador del Hub, entre corales, peces y agua cristalina. Seg\xFAn Wikipedia, el Frutiger Aero absorbi\xF3 im\xE1genes del seapunk, una subcultura de internet nacida en Tumblr a comienzos de los 2010, que llenaba todo de agua y peces tropicales inspirada en el videojuego Ecco the Dolphin (1992). Cuando la est\xE9tica volvi\xF3 a hacerse popular, el diario The Guardian cont\xF3 que su etiqueta en TikTok estaba llena de videos de delfines nariz de botella saltando fuera del agua."
+  colores: 
+  datoCurioso: 
+  pista: "Desde el mirador o la playita, fotograf\xEDa a uno de los delfines cuando veas el \xEDcono de la c\xE1mara sobre \xE9l."
+  orden: 22
+  versionTexto: 1
+  objetoEnEscena: Delfin_1,Delfin_2,Delfin_3
+  seguirObjetivo: 1
+  alturaIcono: 1.2
+  distanciaAviso: 30
+  distanciaFoto: 45

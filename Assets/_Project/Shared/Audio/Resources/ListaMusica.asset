@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5820734a89cb5a749a982d3326160940, type: 3}
+  m_Name: ListaMusica
+  m_EditorClassIdentifier: Assembly-CSharp::ListaMusica
+  canciones:
+  - titulo: LEASE (bitcrushed)
+    artista: Takeshi Abo
+    clip: {fileID: 8300000, guid: 0d350d155011a3f4b8e1f1558c62730e, type: 3}
+  - titulo: Reflection Pond
+    artista: frutiger pm
+    clip: {fileID: 8300000, guid: ae12e7b2b25d9364aad21d6b366425f2, type: 3}
+  - titulo: Bubble Fountain
+    artista: frutiger pm
+    clip: {fileID: 8300000, guid: 8c9172b719980ff468295acfc44ba1aa, type: 3}
+  - titulo: DSi Aquarium
+    artista: frutiger pm
+    clip: {fileID: 8300000, guid: fe82504bc2fdc174bb4675e268195b9f, type: 3}
+  - titulo: Offline Lobby
+    artista: frutiger pm
+    clip: {fileID: 8300000, guid: be115ad9e13414645ab084c68e709af1, type: 3}
+  - titulo: Lotus Waters (remake)
+    artista: Jepgd
+    clip: {fileID: 8300000, guid: 79c67f230ef3d884f8b1766cc4357f13, type: 3}
+  - titulo: Mii Maker (Wii U)
+    artista: Nintendo
+    clip: {fileID: 8300000, guid: a3e86e785ea628441a1191a29d976be8, type: 3}
+  fuente: {fileID: 0}
+  volumenInicial: 0.45
+  reproducirAlEmpezar: 1

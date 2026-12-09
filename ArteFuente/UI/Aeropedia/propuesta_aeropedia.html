@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aeropedia · propuesta de interfaz (E12)</title>
+<!--
+  Propuesta de interfaz de la Aeropedia (épica E12, HU-49 a HU-58).
+  Inspirada en los visores de fotos de escritorio de los 2000, con diseño propio en vidrio Frutiger Aero:
+    - lista de zonas como álbumes, cada una con «Registros» y «Mis fotos»
+    - fotos agrupadas por fecha con un deslizador para el tamaño de las miniaturas
+    - modo Seleccionar (casillas, Ctrl y Shift) con una bandeja abajo y las acciones Borrar, Guardar en el dispositivo y Agregar nota
+    - panel de información con la descripción o la nota
+  Es una maqueta interactiva: no guarda nada.
+-->
+<style>
+  :root{--aqua:#33c7f0;--aqua-osc:#0b6fa8;--marino:#0c3d73;--lima:#9be15d;--texto:#0f2c4a;--suave:#4a6b88}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:"Segoe UI",Tahoma,sans-serif;color:var(--texto);
+    background:radial-gradient(1200px 500px at 20% 110%,#7ed957 0 38%,transparent 39%),radial-gradient(900px 420px at 85% 115%,#5cc84a 0 40%,transparent 41%),linear-gradient(#5fb8f5,#bfe8ff 55%,#e9f8ff);
+    display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;gap:22px}
+  h1.etiqueta{margin:0;font-size:13px;font-weight:600;color:#fff;background:rgba(12,61,115,.55);padding:5px 14px;border-radius:20px}
+  .ventana{width:min(1180px,100%);border-radius:12px 12px 10px 10px;overflow:hidden;position:relative;
+    box-shadow:0 20px 50px rgba(6,40,80,.45),0 0 0 1px rgba(255,255,255,.7) inset;background:linear-gradient(#e9f6fd,#d6ecf8)}
+  .titulo{height:38px;display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;color:#fff;font-size:14px;
+    background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(90deg,#1b82c9,#32b9ea 60%,#7fd9f5);text-shadow:0 1px 2px rgba(0,40,80,.6)}
+  .logo{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,transparent 20%),radial-gradient(circle at 50% 60%,#7ee36b,#1a9be0 60%,#0a5c9e);box-shadow:0 0 0 1px rgba(255,255,255,.8)}
+  .esp{flex:1}
+  .btnv{width:30px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,.75);display:grid;place-items:center;font-size:12px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.1) 50%,rgba(255,255,255,.25))}
+  .btnv.cerrar{width:44px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0) 50%),linear-gradient(#e8604f,#c0281a)}
+  .herr{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:13px;background:linear-gradient(#fafdff,#e3f1fa);border-bottom:1px solid #b9d9ee}
+  .bt{padding:5px 12px;border-radius:14px;cursor:pointer;border:1px solid #a9d3ec;background:linear-gradient(#fff,#e2f2fb);color:var(--texto);font:inherit;font-size:12.5px}
+  .bt:hover{background:linear-gradient(#f2fbff,#c9ebfb)}
+  .bt.on{background:linear-gradient(#e2ffc8,#a6e46a);border-color:#79c443;color:#1d5c0b}
+  .buscar{width:220px;height:28px;border-radius:14px;border:1px solid #9cc7e3;background:#fff;padding:0 12px;font:inherit;font-size:12.5px;color:var(--texto)}
+  .cuerpo{display:grid;grid-template-columns:230px 1fr 300px;height:540px}
+  .lado{background:linear-gradient(#f4fbff,#dcf0fb);border-right:1px solid #b9d9ee;padding:10px 8px;overflow:auto;font-size:13px}
+  .grupo{font-size:11.5px;font-weight:700;color:var(--aqua-osc);text-transform:uppercase;letter-spacing:.6px;margin:12px 8px 4px}
+  .item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+  .item:hover{background:rgba(255,255,255,.7);border-color:#bfe2f5}
+  .item.activo{background:linear-gradient(#e6f7ff,#bfe6fb);border-color:#7fc4ea}
+  .item.sub{padding-left:34px;font-size:12.5px}
+  .item.bloq{color:#9fb4c6;cursor:default}
+  .ico{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 1px 2px rgba(0,50,90,.3)}
+  .n{margin-left:auto;font-size:11.5px;color:var(--suave)}
+  .centro{display:flex;flex-direction:column;background:#fff;min-width:0}
+  .migas{padding:9px 14px;font-size:12.5px;color:var(--suave);border-bottom:1px solid #e1eef7;display:flex;gap:8px;align-items:center}
+  .migas b{color:var(--texto)}
+  .tam{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px}
+  .tam input{width:100px;accent-color:#2a9be0}
+  .rejilla{flex:1;overflow:auto;padding:4px 14px 14px}
+  .fecha{font-size:12.5px;font-weight:600;color:var(--marino);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #d7eaf6;display:flex;gap:8px}
+  .fecha span{font-weight:400;color:var(--suave)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--m,130px),1fr));gap:14px}
+  .mini{border-radius:8px;padding:6px 6px 8px;cursor:pointer;border:1px solid transparent;position:relative;user-select:none}
+  .mini:hover{background:#eef8ff;border-color:#cde8f8}
+  .mini.sel{background:linear-gradient(#e9f7ff,#cfeefe);border-color:#6fbde6}
+  .mini.marcada{background:linear-gradient(#f0ffe4,#d8f6bd);border-color:#86cf52}
+  .foto{aspect-ratio:4/3;border-radius:5px;position:relative;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 4px #c9dceb,0 4px 10px rgba(10,60,110,.25)}
+  .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0) 45%)}
+  .nom{font-size:12px;text-align:center;margin-top:9px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tipo{font-size:10.5px;text-align:center;color:var(--suave)}
+  .nuevo{position:absolute;top:0;right:0;z-index:2;font-size:10px;font-weight:700;color:#1d5c0b;padding:2px 7px;border-radius:9px;background:linear-gradient(#e2ffc8,#9be15d);box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 1px #fff inset}
+  .casilla{position:absolute;top:10px;left:10px;z-index:3;width:20px;height:20px;border-radius:6px;display:none;place-items:center;font-size:13px;font-weight:800;color:#fff;
+    background:rgba(255,255,255,.85);box-shadow:0 0 0 1.5px #5aaedb,0 1px 3px rgba(0,0,0,.3)}
+  .seleccionando .casilla{display:grid}
+  .marcada .casilla{background:radial-gradient(circle at 50% 30%,#c8f79c,#5cb82e);box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.3)}
+  .icn{position:absolute;bottom:6px;right:6px;z-index:2;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.3)}
+  .icn.cam{background:radial-gradient(circle at 35% 30%,#ffe9a8,#ffb300 60%,#d27a00)}
+  .icn.nota{background:radial-gradient(circle at 35% 30%,#fff7b0,#f5d34a 60%,#c9a316);color:#6b5300;left:6px;right:auto}
+  .silueta .foto{background:repeating-linear-gradient(45deg,#e6eef5 0 8px,#dde7f0 8px 16px)!important}
+  .silueta .foto b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:#a9bccd;z-index:1}
+  .silueta .nom{color:#9fb4c6}
+  .vacio{padding:40px;text-align:center;color:var(--suave);font-size:13px}
+  .detalle{background:linear-gradient(#f6fcff,#e4f3fb);border-left:1px solid #b9d9ee;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  .grande{aspect-ratio:4/3;border-radius:6px;position:relative;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 5px #bcd6e8,0 6px 16px rgba(10,60,110,.25);flex:none}
+  .grande::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 40%)}
+  .detalle h2{margin:6px 0 0;font-size:17px;color:var(--marino)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:11px;padding:2px 8px;border-radius:10px;background:#d9f0fb;color:#0b5a8a;border:1px solid #a9d8f0}
+  .detalle p{margin:0;font-size:13px;line-height:1.55;color:#24476a}
+  .notabox{background:#fffbe0;border:1px solid #efd97a;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#5c4a00;position:relative}
+  .notabox small{display:block;font-size:10.5px;color:#9b8530;margin-bottom:2px}
+  .meta{font-size:11.5px;color:var(--suave);display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+  .meta b{color:#25496b;font-weight:600}
+  .bandeja{display:flex;align-items:center;gap:12px;padding:0 14px;height:0;overflow:hidden;transition:height .25s;
+    background:linear-gradient(#fdfefe,#e2f2fb);border-top:1px solid #b9d9ee}
+  .bandeja.ver{height:66px}
+  .tira{display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden}
+  .tira i{width:44px;height:33px;border-radius:4px;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px #a8cfe6}
+  .bandeja b{font-size:13px;white-space:nowrap;color:var(--marino)}
+  .acc{display:flex;gap:6px;margin-left:auto}
+  .bt.rojo{border-color:#e7a39b;background:linear-gradient(#fff,#fde3df);color:#9b1f12}
+  .barra-inf{height:70px;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;
+    background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(#2a8fd4,#0d4f8f);border-top:1px solid #7fc8f0}
+  .redondo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,.6);
+    background:radial-gradient(circle at 50% 25%,rgba(255,255,255,.6),rgba(255,255,255,0) 55%),linear-gradient(#4fb6ec,#11609f);box-shadow:0 2px 5px rgba(0,30,70,.5)}
+  .redondo:hover{filter:brightness(1.15)}
+  .central{width:58px;height:58px;font-size:20px;background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 70%,#a8f06a,#3aa52a 70%,#1f7a17);
+    box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 18px rgba(155,225,93,.7),0 3px 8px rgba(0,30,70,.6)}
+  .estado{position:absolute;left:14px;color:#d8f1ff;font-size:12px}
+  .estado2{position:absolute;right:14px;color:#d8f1ff;font-size:12px}
+  .velo{position:absolute;inset:38px 0 0;background:rgba(10,50,90,.35);display:none;align-items:center;justify-content:center;z-index:20}
+  .velo.ver{display:flex}
+  .dialogo{width:400px;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(0,30,70,.5),0 0 0 1px rgba(255,255,255,.8) inset;background:linear-gradient(#f9fdff,#e3f2fb)}
+  .dialogo .tt{height:32px;display:flex;align-items:center;padding:0 12px;color:#fff;font-size:13px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0) 50%),linear-gradient(90deg,#1b82c9,#32b9ea)}
+  .dialogo .cc{padding:16px 18px;display:flex;gap:14px;font-size:13.5px;line-height:1.5}
+  .dialogo .ic{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;color:#fff;font-weight:800}
+  .dialogo textarea{width:100%;height:70px;border-radius:6px;border:1px solid #9cc7e3;padding:6px 8px;font:inherit;font-size:13px;resize:none}
+  .dialogo .pp{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 14px}
+  .aviso{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:20px;font-size:13px;color:#fff;display:none;white-space:nowrap;
+    background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.1) 50%),linear-gradient(#2a9be0,#0b5a9c);box-shadow:0 0 0 1px rgba(255,255,255,.8) inset,0 6px 14px rgba(0,40,90,.35)}
+  .aviso.ver{display:block}
+  .aviso u{text-decoration:none;font-weight:600;color:#d6ffb0;margin-left:8px;cursor:pointer}
+  .fila{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;width:min(1180px,100%)}
+  .caja{flex:1 1 320px;border-radius:12px;padding:16px;background:rgba(255,255,255,.55);box-shadow:0 8px 24px rgba(6,40,80,.25),0 0 0 1px rgba(255,255,255,.8) inset}
+  .caja h3{margin:0 0 10px;font-size:13px;color:var(--marino)}
+  .escena{height:210px;border-radius:8px;position:relative;overflow:hidden;background:radial-gradient(500px 120px at 50% 120%,#79d653 0 60%,transparent 61%),linear-gradient(#6cc3f6,#d8f2ff)}
+  .toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:30px;white-space:nowrap;color:#fff;font-size:13px;
+    background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.15) 50%,rgba(255,255,255,.3)),linear-gradient(#2a9be0,#0b5a9c);box-shadow:0 0 0 1px rgba(255,255,255,.8) inset,0 6px 14px rgba(0,40,90,.35);animation:entra 3.2s ease-in-out infinite}
+  .toast .mf{width:46px;height:34px;border-radius:5px;box-shadow:0 0 0 2px #fff;flex:none}
+  .toast small{display:block;color:#cdeeff;font-size:11px}
+  @keyframes entra{0%{transform:translate(-50%,-70px)}12%,80%{transform:translate(-50%,0)}95%,100%{transform:translate(-50%,-70px)}}
+  .marcador{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;animation:flota 2.4s ease-in-out infinite}
+  .orbe{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 40% 25%,rgba(255,255,255,.9) 0 12%,rgba(255,255,255,0) 35%),radial-gradient(circle at 50% 60%,#ffd25a,#ff9d00 65%,#d96c00);box-shadow:0 0 0 2px #fff,0 0 22px rgba(255,190,40,.9)}
+  .orbe svg{width:26px;height:26px}
+  .orbe .ex{position:absolute;top:-6px;right:-8px;width:22px;height:22px;border-radius:50%;background:#e8402f;color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+  .globo{background:rgba(255,255,255,.88);color:var(--marino);font-size:12.5px;padding:6px 12px;border-radius:14px;box-shadow:0 3px 8px rgba(0,40,90,.25);white-space:nowrap}
+  .robot{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:56px;height:46px;border-radius:14px;background:linear-gradient(#2c5aa8,#173a78);box-shadow:0 0 0 2px #8fd0ff inset}
+  .robot::after{content:"";position:absolute;inset:9px 10px;border-radius:7px;background:linear-gradient(#7fe3ff,#29a8e8)}
+  @keyframes flota{50%{transform:translate(-50%,-6px)}}
+  .nota-p{font-size:12px;color:#24476a;margin:10px 2px 0;line-height:1.5}
+</style>
+</head>
+<body>
+<h1 class="etiqueta">Propuesta E12 · Aeropedia (HU-49 a HU-58) · haz clic en «Seleccionar», en las zonas y en las fotos</h1>
+
+<div class="ventana" id="ventana">
+  <div class="titulo"><div class="logo"></div><b>Aeropedia</b><span id="t-zona">— Hub · Mis fotos</span><span class="esp"></span>
+    <span class="btnv">—</span><span class="btnv">▢</span><span class="btnv cerrar">✕</span></div>
+  <div class="herr">
+    <button class="bt" id="b-sel">☐ Seleccionar</button>
+    <button class="bt" id="b-todo" style="display:none">Seleccionar todo</button>
+    <span class="esp"></span>
+    <input class="buscar" id="buscar" placeholder="Buscar registros y notas">
+  </div>
+
+  <div class="cuerpo">
+    <nav class="lado" id="lado"></nav>
+    <section class="centro">
+      <div class="migas">Aeropedia › <b id="m-zona">Hub</b> › <b id="m-vista">Mis fotos</b>
+        <span class="tam">Tamaño <input type="range" id="tam" min="100" max="190" step="10" value="130"></span></div>
+      <div class="rejilla" id="rejilla"></div>
+      <div class="bandeja" id="bandeja">
+        <div class="tira" id="tira"></div><b id="cuenta"></b>
+        <div class="acc">
+          <button class="bt" id="a-nota">✎ Agregar nota</button>
+          <button class="bt" id="a-guardar">⤓ Guardar en el dispositivo</button>
+          <button class="bt rojo" id="a-borrar">🗑 Borrar</button>
+        </div>
+      </div>
+    </section>
+    <aside class="detalle" id="detalle"></aside>
+  </div>
+
+  <div class="barra-inf">
+    <span class="estado" id="estado"></span>
+    <span class="redondo" id="ant" title="Anterior">◀</span>
+    <span class="redondo central" id="play" title="Presentación">▶</span>
+    <span class="redondo" id="sig" title="Siguiente">▶</span>
+    <span class="estado2">I · Esc para cerrar</span>
+  </div>
+
+  <div class="aviso" id="aviso"></div>
+  <div class="velo" id="velo"><div class="dialogo" id="dlg"></div></div>
+</div>
+
+<div class="fila">
+  <div class="caja"><h3>Aviso al registrar (HU-50 y HU-53)</h3>
+    <div class="escena"><div class="toast"><span class="mf" style="background:linear-gradient(#6cc3f6,#d8f2ff 60%,#79d653 61%)"></span>
+      <span><b>¡Registro nuevo guardado en la Aeropedia!</b><small>Kiosco: Paisajes Aero · I para verlo</small></span></div></div>
+    <p class="nota-p">Baja desde arriba con un brillo, muestra la miniatura y se va solo a los 3 s. Con I se abre la entrada.</p></div>
+  <div class="caja"><h3>Momento para fotografiar (HU-52)</h3>
+    <div class="escena"><div class="marcador"><div class="orbe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="ex">!</span></div>
+      <div class="globo">¡Buen momento para tomar una foto! <b>F</b></div></div><div class="robot"></div></div>
+    <p class="nota-p">Orbe dorado con cámara y «!» sobre el robot de la recepción y la zona de capullos. Cuando ya se fotografió, pasa a verde con ✓.</p></div>
+</div>
+
+<script>
+const E = {
+  k1:"linear-gradient(#4aa7f0,#bfe6ff 55%,#5cc84a 56%,#2f8f2f)",
+  k2:"radial-gradient(circle at 30% 70%,#6fd0ff 0 18%,transparent 19%),linear-gradient(#2f86d8,#a6dcff 60%,#e9f8ff)",
+  robot:"radial-gradient(circle at 50% 45%,#7fe3ff 0 14%,#1d4c94 15% 30%,transparent 31%),linear-gradient(#cdeeff,#7fbde6)",
+  capullos:"repeating-linear-gradient(90deg,#e8f7ff 0 18px,#cfeaf9 18px 20px),linear-gradient(#fff,#cfeaf9)",
+  m1:"radial-gradient(ellipse 22% 30% at 38% 50%,#4fc3ff,transparent 70%),radial-gradient(ellipse 22% 30% at 62% 50%,#4fc3ff,transparent 70%),linear-gradient(#e9fbe9,#b8eab0)",
+  m2:"radial-gradient(ellipse 22% 30% at 38% 50%,#ff9ad6,transparent 70%),radial-gradient(ellipse 22% 30% at 62% 50%,#ff9ad6,transparent 70%),linear-gradient(#fff6e9,#ffd9b0)",
+  muelle:"linear-gradient(#ffcf8a,#ff9fb5 45%,#6aa9e8 46%,#2d6fb8)",
+  plaza:"radial-gradient(circle at 70% 35%,#fff 0 7%,transparent 8%),linear-gradient(#59b6f4,#cdeeff 60%,#8fd96b 61%)",
+  lago:"linear-gradient(#7cc8f7,#e2f6ff 50%,#3ab0d8 51%,#1a78b0)",
+  dirigible:"radial-gradient(ellipse 30% 14% at 50% 40%,#f4f9ff,#9ec9ea 70%,transparent 72%),linear-gradient(#4fa9ee,#c5e9ff)",
+  jardin:"radial-gradient(circle at 30% 70%,#ff8fc8 0 8%,transparent 9%),radial-gradient(circle at 65% 75%,#ffd84f 0 7%,transparent 8%),linear-gradient(#bfeaff,#7fd35b 55%)"
+};
+const ZONAS = [
+  {id:"hub",n:"Hub Frutiger Aero",c:"linear-gradient(#aef0ff,#1a9be0)",prog:"3/5",
+   reg:[{n:"Paisajes Aero",t:"Kiosco",img:"k1",nuevo:1,d:"Pantalla del kiosco de la plaza: cielos limpios, ciudad de vidrio y burbujas sobre el pasto. Es la idea de futuro optimista que define a Frutiger Aero."},
+        {n:"Tecnología amable",t:"Kiosco",img:"k2",d:"Segundo kiosco: aparatos brillantes, orbes de agua y gradientes azules."},
+        {n:"Robot de la recepción",t:"Momento · tu foto",img:"robot",cam:1,d:"Tu foto del robot de la recepción del lobby. Te recibe con su pantalla-cara."},
+        {n:"???",lock:1,pista:"Busca otro kiosco cerca del lago."},{n:"???",lock:1,pista:"Algo especial pasa en el mirador."}],
+   fotos:[{n:"Robot de la recepción",img:"robot",f:"9 de diciembre",h:"10:42",nota:"Me saludó apenas entré"},
+          {n:"Plaza de las burbujas",img:"plaza",f:"9 de diciembre",h:"10:31"},
+          {n:"Dirigible sobre el lobby",img:"dirigible",f:"9 de diciembre",h:"10:12"},
+          {n:"Atardecer en el muelle",img:"muelle",f:"8 de diciembre",h:"18:05",nota:"Con el marco Vidrio Aero"},
+          {n:"El lago",img:"lago",f:"8 de diciembre",h:"17:50"}]},
+  {id:"mari",n:"Mariposario",c:"linear-gradient(#ffd6f2,#e06fbf)",prog:"3/8",
+   reg:[{n:"Mariposa azul cristal",t:"Ficha de mariposa",img:"m1",nuevo:1,d:"Alas translúcidas con reflejos celestes. Siempre vuela cerca del agua."},
+        {n:"Mariposa rosa nube",t:"Ficha de mariposa",img:"m2",d:"Alas suaves como algodón de azúcar. Prefiere las flores grandes."},
+        {n:"Zona de capullos",t:"Momento · tu foto",img:"capullos",cam:1,d:"La vitrina donde nacen las mariposas del jardín."},
+        {n:"???",lock:1,pista:"Una mariposa dorada solo aparece de día."}],
+   fotos:[{n:"Zona de capullos",img:"capullos",f:"9 de diciembre",h:"11:20"},
+          {n:"Jardín en flor",img:"jardin",f:"9 de diciembre",h:"11:15",nota:"Mi lugar favorito"},
+          {n:"Mariposa azul",img:"m1",f:"9 de diciembre",h:"11:02"}]},
+  {id:"aqua",n:"Frutiger Aqua",c:"linear-gradient(#d7fbff,#36c4d9)",lock:1},
+  {id:"dark",n:"Dark Aero",c:"linear-gradient(#5f6f8a,#121a2b)",lock:1},
+  {id:"evil",n:"Frutiger Evil",c:"linear-gradient(#c9f59a,#3d7a1a)",lock:1}
+];
+let zona="hub", vista="fotos", sel=0, seleccionando=false, marcadas=new Set(), ultimo=null, play=null, filtro="";
+const $=id=>document.getElementById(id);
+const Z=()=>ZONAS.find(z=>z.id===zona);
+const lista=()=>{const z=Z(); if(vista==="reg") return z.reg;
+  const todas = zona==="todas" ? [] : z.fotos; return todas.filter(f=>!filtro||(f.n+" "+(f.nota||"")).toLowerCase().includes(filtro));};
+
+function lado(){
+  let h=`<div class="grupo">Zonas</div>`;
+  for(const z of ZONAS){
+    if(z.lock){h+=`<div class="item bloq"><span class="ico" style="background:${z.c};opacity:.5"></span>${z.n}<span class="n">???</span></div>`;continue}
+    h+=`<div class="item ${zona===z.id?"activo":""}" data-z="${z.id}" data-v="reg"><span class="ico" style="background:${z.c}"></span>${z.n}<span class="n">${z.prog}</span></div>`;
+    h+=`<div class="item sub ${zona===z.id&&vista==="reg"?"activo":""}" data-z="${z.id}" data-v="reg">Registros</div>`;
+    h+=`<div class="item sub ${zona===z.id&&vista==="fotos"?"activo":""}" data-z="${z.id}" data-v="fotos">Mis fotos<span class="n">${z.fotos.length}</span></div>`;
+  }
+  h+=`<div class="grupo">Colección</div><div class="item"><span class="ico" style="background:linear-gradient(#e9dcff,#8a5cf0)"></span>Recompensas<span class="n">1/4</span></div>`;
+  $("lado").innerHTML=h;
+  document.querySelectorAll(".item[data-z]").forEach(it=>it.onclick=()=>{zona=it.dataset.z;vista=it.dataset.v;sel=0;marcadas.clear();pintar()});
+}
+
+function mini(e,i){
+  const m=marcadas.has(i);
+  return `<div class="mini ${e.lock?"silueta":""} ${!seleccionando&&i===sel?"sel":""} ${m?"marcada":""}" data-i="${i}">
+    ${e.nuevo?'<span class="nuevo">Nuevo</span>':""}
+    <span class="casilla">${m?"✓":""}</span>
+    <div class="foto" style="background:${e.lock?"":E[e.img]}">${e.lock?"<b>?</b>":""}${e.cam?'<span class="icn cam">!</span>':""}${e.nota?'<span class="icn nota">✎</span>':""}</div>
+    <div class="nom">${e.n}</div><div class="tipo">${e.lock?"Sin descubrir":(e.t||e.h)}</div></div>`;
+}
+
+function pintar(){
+  lado();
+  const z=Z(), L=lista();
+  $("t-zona").textContent="— "+z.n+" · "+(vista==="reg"?"Registros":"Mis fotos");
+  $("m-zona").textContent=z.n; $("m-vista").textContent=vista==="reg"?"Registros":"Mis fotos";
+  $("b-sel").style.display=vista==="fotos"?"":"none";
+  if(vista!=="fotos"){seleccionando=false;marcadas.clear()}
+  $("b-sel").classList.toggle("on",seleccionando); $("b-sel").textContent=seleccionando?"✓ Seleccionando":"☐ Seleccionar";
+  $("b-todo").style.display=seleccionando?"":"none";
+  let h="";
+  if(!L.length) h=`<div class="vacio">${vista==="fotos"?"Todavía no tomaste fotos aquí. Abre la cámara con F y captura tu primer recuerdo de esta zona.":"Sin registros."}</div>`;
+  else if(vista==="reg") h=`<div class="fecha">Registros de la zona <span>${z.prog}</span></div><div class="grid">${L.map(mini).join("")}</div>`;
+  else{
+    const grupos={}; L.forEach((e,i)=>{(grupos[e.f]=grupos[e.f]||[]).push([e,i])});
+    for(const f in grupos) h+=`<div class="fecha">${f} <span>${grupos[f].length} ${grupos[f].length===1?"foto":"fotos"}</span></div><div class="grid">${grupos[f].map(([e,i])=>mini(e,i)).join("")}</div>`;
+  }
+  $("rejilla").innerHTML=h;
+  $("rejilla").classList.toggle("seleccionando",seleccionando);
+  document.querySelectorAll(".mini").forEach(m=>m.onclick=ev=>clic(+m.dataset.i,ev));
+  detalle(); bandeja();
+  $("estado").textContent=L.length?((vista==="reg"?"Entrada ":"Foto ")+(Math.min(sel,L.length-1)+1)+" de "+L.length):"";
+}
+
+function clic(i,ev){
+  const L=lista();
+  if(L[i].lock){sel=i;pintar();return}
+  if(vista==="fotos"&&(seleccionando||ev.ctrlKey||ev.metaKey||ev.shiftKey)){
+    seleccionando=true;
+    if(ev.shiftKey&&ultimo!==null){const [a,b]=[Math.min(ultimo,i),Math.max(ultimo,i)];for(let k=a;k<=b;k++)marcadas.add(k)}
+    else marcadas.has(i)?marcadas.delete(i):marcadas.add(i);
+    ultimo=i;sel=i;
+  } else sel=i;
+  pintar();
+}
+
+function detalle(){
+  const L=lista(), e=L[Math.min(sel,L.length-1)], z=Z();
+  if(!e){$("detalle").innerHTML="";return}
+  if(e.lock){$("detalle").innerHTML=`<div class="grande" style="background:repeating-linear-gradient(45deg,#e6eef5 0 10px,#dde7f0 10px 20px)"></div><h2>Sin descubrir</h2><p><b>Pista:</b> ${e.pista}</p>`;return}
+  if(vista==="reg"){$("detalle").innerHTML=`<div class="grande" style="background:${E[e.img]}"></div><h2>${e.n}</h2>
+    <div class="chips"><span class="chip">${z.n}</span><span class="chip">${e.t}</span></div><p>${e.d}</p>`;return}
+  $("detalle").innerHTML=`<div class="grande" style="background:${E[e.img]}"></div><h2>${e.n}</h2>
+    <div class="chips"><span class="chip">${z.n}</span><span class="chip">Mi foto</span></div>
+    ${e.nota?`<div class="notabox"><small>Nota</small>${e.nota}</div>`:""}
+    <div class="meta"><b>Tomada</b><span>${e.f}, ${e.h}</span><b>Zona</b><span>${z.n}</span><b>Marco</b><span>${e.nota&&e.nota.includes("marco")?"Vidrio Aero":"Sin marco"}</span></div>
+    <button class="bt" id="d-nota">✎ ${e.nota?"Editar nota":"Agregar nota"}</button>`;
+  $("d-nota").onclick=()=>dialogoNota([Math.min(sel,L.length-1)]);
+}
+
+function bandeja(){
+  const L=lista(), n=marcadas.size;
+  $("bandeja").classList.toggle("ver",seleccionando&&vista==="fotos");
+  $("tira").innerHTML=[...marcadas].slice(0,6).map(i=>`<i style="background:${E[L[i].img]}"></i>`).join("");
+  $("cuenta").textContent=n?`${n} ${n===1?"foto seleccionada":"fotos seleccionadas"}`:"Elige fotos (clic, Ctrl o Shift)";
+  ["a-nota","a-guardar","a-borrar"].forEach(id=>$(id).style.opacity=n?1:.45);
+}
+
+function dialogo(titulo,color,icono,html,botones){
+  $("dlg").innerHTML=`<div class="tt">${titulo}</div><div class="cc"><span class="ic" style="background:${color}">${icono}</span><div style="flex:1">${html}</div></div>
+    <div class="pp">${botones.map((b,k)=>`<button class="bt ${b.cls||""}" data-k="${k}">${b.t}</button>`).join("")}</div>`;
+  $("velo").classList.add("ver");
+  $("dlg").querySelectorAll("button").forEach(b=>b.onclick=()=>{const f=botones[+b.dataset.k].f;$("velo").classList.remove("ver");f&&f()});
+}
+function aviso(t,boton){$("aviso").innerHTML=t+(boton?`<u>${boton}</u>`:"");$("aviso").classList.add("ver");clearTimeout(aviso.t);aviso.t=setTimeout(()=>$("aviso").classList.remove("ver"),2800)}
+
+$("a-borrar").onclick=()=>{const n=marcadas.size;if(!n)return;
+  dialogo("Borrar fotos","radial-gradient(circle at 40% 30%,#ff9a8a,#d3301e)","!",
+    `<b>¿Borrar ${n} ${n===1?"foto":"fotos"}?</b><br>Se quitan de la Aeropedia y del almacenamiento del juego. Esta acción no se puede deshacer.`,
+    [{t:"Cancelar"},{t:"Borrar",cls:"rojo",f:()=>{const z=Z();z.fotos=z.fotos.filter((_,i)=>!marcadas.has(i));marcadas.clear();sel=0;pintar();aviso(`${n} ${n===1?"foto borrada":"fotos borradas"}`)}}]);};
+$("a-guardar").onclick=()=>{const n=marcadas.size;if(!n)return;
+  dialogo("Guardar en el dispositivo","radial-gradient(circle at 40% 30%,#8fe0ff,#1a8fd6)","⤓",
+    `<b>¿Guardar ${n} ${n===1?"foto":"fotos"} en tu computador?</b><br>Se copian en JPG, con su marco, a:<br><span class="chip" style="display:inline-block;margin-top:6px">Imágenes / Glossy Horizons</span>`,
+    [{t:"Cancelar"},{t:"Guardar",cls:"on",f:()=>{marcadas.clear();pintar();aviso(`${n} ${n===1?"foto guardada":"fotos guardadas"} en Imágenes / Glossy Horizons`,"Abrir carpeta")}}]);};
+$("a-nota").onclick=()=>{if(marcadas.size)dialogoNota([...marcadas])};
+function dialogoNota(idx){
+  const L=lista(), actual=idx.length===1?(L[idx[0]].nota||""):"";
+  dialogo(idx.length>1?`Nota para ${idx.length} fotos`:"Nota de la foto","radial-gradient(circle at 40% 30%,#fff3a0,#e9bf1c)","✎",
+    `<textarea id="txt" maxlength="140" placeholder="¿Qué pasaba en esta foto?">${actual}</textarea><div style="font-size:11px;color:#6b8aa5;text-align:right" id="cnt">${actual.length} / 140</div>`,
+    [{t:"Cancelar"},{t:"Guardar nota",cls:"on",f:()=>{const v=document.getElementById("txt").value.trim();idx.forEach(i=>L[i].nota=v||undefined);marcadas.clear();pintar();aviso(v?"Nota guardada":"Nota borrada")}}]);
+  const t=document.getElementById("txt");t.focus();t.oninput=()=>document.getElementById("cnt").textContent=t.value.length+" / 140";
+}
+
+$("b-sel").onclick=()=>{seleccionando=!seleccionando;marcadas.clear();ultimo=null;pintar()};
+$("b-todo").onclick=()=>{lista().forEach((_,i)=>marcadas.add(i));pintar()};
+$("tam").oninput=e=>$("rejilla").style.setProperty("--m",e.target.value+"px");
+$("buscar").oninput=e=>{filtro=e.target.value.toLowerCase();vista="fotos";sel=0;marcadas.clear();pintar()};
+const mover=d=>{const n=lista().length;if(!n)return;sel=(Math.min(sel,n-1)+d+n)%n;pintar()};
+$("ant").onclick=()=>mover(-1);$("sig").onclick=()=>mover(1);
+$("play").onclick=()=>{if(play){clearInterval(play);play=null;$("play").textContent="▶"}else{play=setInterval(()=>mover(1),1600);$("play").textContent="❚❚"}};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT")return;
+  if(e.key==="ArrowRight")mover(1);if(e.key==="ArrowLeft")mover(-1);
+  if(e.key==="Escape"){if($("velo").classList.contains("ver"))$("velo").classList.remove("ver");else if(seleccionando){seleccionando=false;marcadas.clear();pintar()}}});
+pintar();
+</script>
+</body>
+</html>

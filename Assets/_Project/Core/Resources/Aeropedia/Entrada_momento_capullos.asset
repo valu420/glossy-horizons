@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_momento_capullos
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: momento_capullos
+  zona: Mariposario
+  tipo: momento
+  titulo: La vitrina de los capullos
+  imagen: {fileID: 0}
+  descripcion: "Un capullo representa una nueva vida: adentro, en silencio, la oruga se transforma hasta salir convertida en mariposa. Es la misma promesa del Frutiger Aero: un ma\xF1ana m\xE1s limpio, luminoso y en armon\xEDa con la naturaleza, donde la tecnolog\xEDa ayuda a que todo vuelva a florecer. Por eso esta vitrina de vidrio los cuida como peque\xF1as burbujas de futuro, mientras cada capullo se mece despacio esperando su primer vuelo. Cuando una mariposa sale, necesita unos minutos para inflar y secar sus alas antes de volar: un buen recordatorio de que todo lo nuevo toma su tiempo."
+  colores: 
+  datoCurioso: 
+  pista: "En el mariposario hay una zona con capullos: fotograf\xEDala cuando veas el \xEDcono de la c\xE1mara."
+  orden: 20
+  versionTexto: 3
+  objetoEnEscena: Zona_Capullos
+  alturaIcono: 0.6
+  distanciaAviso: 9
+  distanciaFoto: 16

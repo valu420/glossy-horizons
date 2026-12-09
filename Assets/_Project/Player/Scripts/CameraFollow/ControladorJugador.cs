@@ -20,6 +20,12 @@ public class ControladorJugador : MonoBehaviour, IMovimientoGel
     public float velocidadCharco = 1.5f;
     public bool ModoCharco { get; set; }
 
+    [Header("Modo cámara (HU-45)")]
+    [Tooltip("Velocidad al caminar con la cámara levantada (sin correr ni saltar)")]
+    public float velocidadModoCamara = 2f;
+    /// <summary>Lo activa ModoCamaraHUD: camina despacio mirando hacia donde apunta la cámara.</summary>
+    public bool ModoCamara { get; set; }
+
     [Header("Salto")]
     public float alturaSalto = 1.4f;
     public float gravedad = -11f;   // baja = salto más flotante
@@ -80,8 +86,8 @@ public class ControladorJugador : MonoBehaviour, IMovimientoGel
         if (direccion.sqrMagnitude > 1f) direccion.Normalize();
 
         bool moviendose = direccion.sqrMagnitude > 0.01f;
-        Corriendo = moviendose && correr.IsPressed() && !ModoCharco;
-        float rapidez = ModoCharco ? velocidadCharco : (Corriendo ? velocidadCorrer : velocidadCaminar);
+        Corriendo = moviendose && correr.IsPressed() && !ModoCharco && !ModoCamara;
+        float rapidez = ModoCharco ? velocidadCharco : ModoCamara ? velocidadModoCamara : (Corriendo ? velocidadCorrer : velocidadCaminar);
         Vector3 horizontal = direccion * rapidez;
         VelocidadDeseada = horizontal;
 
@@ -90,7 +96,7 @@ public class ControladorJugador : MonoBehaviour, IMovimientoGel
         if (cc.isGrounded)
         {
             if (velocidadVertical < 0f) velocidadVertical = -2f;   // lo mantiene pegado al suelo
-            if (saltar.WasPressedThisFrame() && !ModoCharco)   // derretido no puede saltar
+            if (saltar.WasPressedThisFrame() && !ModoCharco && !ModoCamara)   // derretido o con la cámara no salta (Espacio = foto)
             {
                 velocidadVertical = Mathf.Sqrt(alturaSalto * -2f * gravedad);
                 SaltoEsteFrame = true;
@@ -103,7 +109,9 @@ public class ControladorJugador : MonoBehaviour, IMovimientoGel
 
         // Hacia dónde mira el personaje
         bool primeraPersona = camara != null && camara.PrimeraPersona;
-        if (primeraPersona)
+        if (ModoCamara)                        // con la cámara: siempre mira hacia donde apunta (camina de lado o hacia atrás)
+            transform.rotation = Quaternion.Slerp(transform.rotation, giroCamara, 1f - Mathf.Exp(-12f * Time.deltaTime));
+        else if (primeraPersona)
             transform.rotation = giroCamara;   // en 1.ª persona mira hacia donde mira la cámara
         else if (moviendose)
             transform.rotation = Quaternion.Slerp(transform.rotation,

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_Aeropedia_01_FrutigerFamily
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_Aeropedia_01_FrutigerFamily
+  zona: Hub
+  tipo: info
+  titulo: La familia Frutiger
+  imagen: {fileID: 2800000, guid: 7028b33ac29d99d4494a05ac39e42571, type: 3}
+  descripcion: "Este mapa re\xFAne a la familia Frutiger: las est\xE9ticas que llenaron las pantallas m\xE1s o menos entre 2004 y 2013, como Frutiger Aero, Frutiger Metro, Frutiger Eco, Cybercore y Vectorflourish. El nombre lo propuso en 2017 Sofi Lee, del Consumer Aesthetics Research Institute, y junta dos ideas: las tipograf\xEDas limpias de Adrian Frutiger y Windows Aero, el dise\xF1o de vidrio de Windows Vista y Windows 7. Todas comparten alta definici\xF3n, naturaleza, vidrio brillante, auroras, burbujas, agua y pasto. Detr\xE1s de todo hab\xEDa una idea muy optimista: que la tecnolog\xEDa pod\xEDa hacer el mundo m\xE1s amable."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes del kiosco de la Aeropedia, en el lobby del Glossy Hub. Ac\xE9rcate y presiona E."
+  orden: 1
+  versionTexto: 3
+  objetoEnEscena: 
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

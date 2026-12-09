@@ -38,7 +38,7 @@ public class PanelColoresHUD : MonoBehaviour
 
     public void Abrir()
     {
-        if (panel == null) return;
+        if (panel == null || ModoCamaraHUD.EnUso || AeropediaHUD.EnUso) return;   // en modo cámara (HU-45) no se abren otras ventanas
         var jugador = FindAnyObjectByType<ControladorJugador>();
         if (jugador != null && !jugador.EnSuelo)
         {
@@ -48,6 +48,8 @@ public class PanelColoresHUD : MonoBehaviour
         }
         var emotes = FindAnyObjectByType<PanelEmotesHUD>();
         if (emotes != null && emotes.Abierto) emotes.Cerrar();      // una ventana a la vez
+        var musica = FindAnyObjectByType<PanelMusicaHUD>();
+        if (musica != null && musica.Abierto) musica.Cerrar();
         panel.SetActive(true);
         PausarJugador(jugador, true);
     }

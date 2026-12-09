@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_06_Ciudad
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_06_Ciudad
+  zona: DarkAero
+  tipo: info
+  titulo: La ciudad
+  imagen: {fileID: 2800000, guid: 9a87d14b6ba6b014bb372214c5eaa23b, type: 3}
+  descripcion: "Esta zona es una ciudad Dark Aero de noche: torres de vidrio negro, ne\xF3n verde y reflejos en el piso mojado. Hay 10 orbes verdes por encontrar, seis a pie de calle y cuatro en las alturas: sube las torres con las plataformas de salto, cruza el puente de cristal y rec\xF3rrela en moto."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes de la pantalla Aeropedia de Dark Aero. Ac\xE9rcate y presiona E."
+  orden: 6
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

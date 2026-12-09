@@ -26,7 +26,8 @@ namespace GlossyHorizons.DarkAero
         public Transform asiento;
         public Transform jugador;
         public AudioClip clipMotor;
-        AudioSource srcMotor;
+        AudioSource srcMotor, srcRugido, srcEfectos;
+        float ultimoDerrape;
 
         CharacterController cc;
         MonoBehaviour controlJugador;
@@ -47,7 +48,9 @@ namespace GlossyHorizons.DarkAero
         void Awake()
         {
             cc = GetComponent<CharacterController>();
-            if (clipMotor != null) { srcMotor = gameObject.AddComponent<AudioSource>(); srcMotor.clip = clipMotor; srcMotor.loop = true; srcMotor.spatialBlend = 0.8f; srcMotor.maxDistance = 45f; srcMotor.rolloffMode = AudioRolloffMode.Linear; srcMotor.volume = 0f; srcMotor.Play(); }
+            if (clipMotor != null) srcMotor = Fuente(clipMotor, true);
+            srcRugido = Fuente(SonidosMoto.Rugido, true);     // bucle grave generado: el cuerpo del motor
+            srcEfectos = Fuente(null, false);                 // arranque, apagado y derrape
             // capsula baja: la camara en 3.a persona (SphereCast) no debe empezar dentro de la moto
             cc.height = 1.0f; cc.radius = 0.5f; cc.center = new Vector3(0f, 0.5f, 0f);
             if (jugador == null)
@@ -64,6 +67,16 @@ namespace GlossyHorizons.DarkAero
                 anim = jugador.GetComponent<AnimacionGel>();
                 if (camara != null) fijarYaw = typeof(CamaraJugador).GetProperty("Yaw").GetSetMethod(true);
             }
+        }
+
+        AudioSource Fuente(AudioClip clip, bool bucle)
+        {
+            var s = gameObject.AddComponent<AudioSource>();
+            s.clip = clip; s.loop = bucle; s.playOnAwake = false;
+            s.spatialBlend = 0.8f; s.minDistance = 3f; s.maxDistance = 45f; s.rolloffMode = AudioRolloffMode.Linear;
+            s.volume = bucle ? 0f : 0.9f;
+            if (bucle && clip != null) s.Play();
+            return s;
         }
 
         void Update()
@@ -85,16 +98,43 @@ namespace GlossyHorizons.DarkAero
                 velocidad = Mathf.MoveTowards(velocidad, 0f, frenado * Time.deltaTime);
                 Mover();
             }
-            if (srcMotor != null)
-            {
-                float v = Mathf.Clamp01(Mathf.Abs(velocidad) / velocidadMaxima);
-                float objVol = montado ? 0.05f + 0.16f * v : (Mathf.Abs(velocidad) > 0.5f ? 0.05f * v : 0f);
-                srcMotor.volume = Mathf.Lerp(srcMotor.volume, objVol, 6f * Time.deltaTime);
-                srcMotor.pitch = 0.8f + v * 0.75f;
-            }
+            Sonar(k);
             // inclinacion en curvas
             if (modelo != null)
                 modelo.localRotation = Quaternion.Euler(0, modelo.localEulerAngles.y, Mathf.LerpAngle(modelo.localEulerAngles.z, inclinacion, 6f * Time.deltaTime));
+        }
+
+        // motor: en ralentí mientras vas montado, ruge más fuerte y agudo con la velocidad y al acelerar
+        void Sonar(Keyboard k)
+        {
+            float v = Mathf.Clamp01(Mathf.Abs(velocidad) / velocidadMaxima);
+            bool acelerando = montado && !animando && (k.wKey.isPressed || k.upArrowKey.isPressed);
+            float carga = acelerando ? 1f : 0f;
+            float dt = Time.deltaTime;
+            // montado se oye casi en 2D (la cámara va detrás); desde fuera es un sonido del mundo
+            float espacial = montado ? 0.25f : 0.85f;
+            if (srcRugido != null)
+            {
+                float vol = montado ? 0.28f + 0.32f * v + 0.12f * carga : (Mathf.Abs(velocidad) > 0.5f ? 0.2f * v : 0f);
+                srcRugido.volume = Mathf.Lerp(srcRugido.volume, vol, 6f * dt);
+                srcRugido.pitch = Mathf.Lerp(srcRugido.pitch, 0.85f + v * 1.6f + carga * 0.15f, 4f * dt);
+                srcRugido.spatialBlend = espacial;
+            }
+            if (srcMotor != null)
+            {
+                float vol = montado ? 0.12f + 0.3f * v : (Mathf.Abs(velocidad) > 0.5f ? 0.08f * v : 0f);
+                srcMotor.volume = Mathf.Lerp(srcMotor.volume, vol, 6f * dt);
+                srcMotor.pitch = 0.8f + v * 0.9f;
+                srcMotor.spatialBlend = espacial;
+            }
+            // derrape al frenar fuerte con Espacio (o S a toda velocidad)
+            bool frenaFuerte = montado && !animando && (k.spaceKey.isPressed || ((k.sKey.isPressed || k.downArrowKey.isPressed) && velocidad > velocidadMaxima * 0.5f));
+            if (frenaFuerte && Mathf.Abs(velocidad) > velocidadMaxima * 0.3f && Time.time - ultimoDerrape > 0.65f)
+            {
+                ultimoDerrape = Time.time;
+                srcEfectos.spatialBlend = espacial;
+                srcEfectos.PlayOneShot(SonidosMoto.Derrape, 0.55f);
+            }
         }
 
         void Conducir(Keyboard k)
@@ -136,6 +176,7 @@ namespace GlossyHorizons.DarkAero
             if (controlJugador != null) controlJugador.enabled = false;
             if (ccJugador != null) ccJugador.enabled = false;
             padreOriginal = jugador.parent;
+            if (srcEfectos != null) { srcEfectos.spatialBlend = 0.25f; srcEfectos.PlayOneShot(SonidosMoto.Arranque, 0.9f); }
             if (asiento != null) asiento.localPosition = new Vector3(0f, posAsiento.y, posAsiento.z);
             StartCoroutine(SubirAnimado());
         }
@@ -174,6 +215,7 @@ namespace GlossyHorizons.DarkAero
         void Bajar()
         {
             montado = false; ultimoCambio = Time.time;
+            if (srcEfectos != null) { srcEfectos.spatialBlend = 0.25f; srcEfectos.PlayOneShot(SonidosMoto.Apagado, 0.7f); }
             StartCoroutine(BajarAnimado());
         }
 

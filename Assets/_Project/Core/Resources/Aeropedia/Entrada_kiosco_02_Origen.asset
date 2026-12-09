@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_02_Origen
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_02_Origen
+  zona: DarkAero
+  tipo: info
+  titulo: "\xBFPor qu\xE9 nace?"
+  imagen: {fileID: 2800000, guid: 0fc66f2e74a5d884592f894bd80ab8fc, type: 3}
+  descripcion: "Aparece a principios de los 2000 como una variante del Frutiger Aero, cuando el Y2K Futurism daba paso a un dise\xF1o m\xE1s brillante. El Frutiger Aero mostraba naturaleza y optimismo; el Dark Aero dej\xF3 lo ecol\xF3gico y puso el foco en la electr\xF3nica. Serv\xEDa para anunciar tecnolog\xEDa de gama alta, y su look limpio sigui\xF3 us\xE1ndose despu\xE9s de la ca\xEDda del Frutiger Aero."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes de la pantalla Aeropedia de Dark Aero. Ac\xE9rcate y presiona E."
+  orden: 2
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

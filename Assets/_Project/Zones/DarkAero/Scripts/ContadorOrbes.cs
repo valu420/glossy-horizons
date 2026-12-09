@@ -100,6 +100,13 @@ namespace GlossyHorizons.DarkAero
             if (nuevoRecord) { PlayerPrefs.SetFloat(ClaveMejor, tFinal); PlayerPrefs.Save(); }
             AmbienteSonoro.Final();
             Explosion();
+            // Aeropedia: logro de la zona (con la lámina de la ciudad de la pantalla, si está)
+            Texture img = null;
+            var pantalla = FindAnyObjectByType<PantallaGaleria>();
+            if (pantalla != null && pantalla.imagenes != null)
+                foreach (var t in pantalla.imagenes) if (t != null && t.name.Contains("Ciudad")) { img = t; break; }
+            CatalogoAeropedia.RegistrarEn("DarkAero", "darkaero_orbes", "La ciudad encendida",
+                "Encontraste los " + total + " orbes verdes de Dark Aero.", img);
         }
 
         void Explosion()

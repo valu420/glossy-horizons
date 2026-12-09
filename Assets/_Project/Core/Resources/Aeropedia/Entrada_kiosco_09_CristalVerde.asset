@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_09_CristalVerde
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_09_CristalVerde
+  zona: DarkAero
+  tipo: info
+  titulo: "Cristal verde l\xEDquido"
+  imagen: {fileID: 2800000, guid: d73230585053f5a4395595c5902d5657, type: 3}
+  descripcion: "Formas negras y pulidas atravesadas por un vidrio verde que parece l\xEDquido. Es el Dark Aero en estado puro: fondo oscuro, brillo de alto contraste y un verde el\xE9ctrico que parece encendido desde dentro. El verde sobre negro tambi\xE9n se volvi\xF3 el color de muchos productos de juego de esos a\xF1os, como la Xbox 360."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes de la pantalla Aeropedia de Dark Aero. Ac\xE9rcate y presiona E."
+  orden: 9
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_07_CubosNegros
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_07_CubosNegros
+  zona: DarkAero
+  tipo: info
+  titulo: Cubos de obsidiana
+  imagen: {fileID: 2800000, guid: 2f2caacd1aeda684f9a9300c502387ed, type: 3}
+  descripcion: "Cubos negros pulidos que reflejan una luz blanca muy limpia. Renders 3D como este fueron fondos de pantalla muy descargados a finales de los 2000. El negro brillante, que a veces se llamaba \"negro piano\", era el acabado de moda en la electr\xF3nica de la \xE9poca, como la primera PlayStation 3: elegante, nocturno y lleno de reflejos, igual que el Dark Aero."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes de la pantalla Aeropedia de Dark Aero. Ac\xE9rcate y presiona E."
+  orden: 7
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

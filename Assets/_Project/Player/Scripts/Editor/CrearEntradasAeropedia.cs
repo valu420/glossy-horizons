@@ -102,6 +102,82 @@ public static class CrearEntradasAeropedia
                       pista = "En el parque del Hub hay una fuente con forma de planeta: fotografíala cuando veas el ícono de la cámara.",
                       objeto = "Fuente_Planeta", altura = 0.6f, aviso = 12f, foto = 24f },
 
+            // ---------- Dark Aero: imágenes de la pantalla Aeropedia de la zona, el koi del cielo y el logro de los orbes
+            DA(1, "01_QueEs", "Dark Aero",
+              "La versión oscura del Frutiger Aero: el mismo brillo y el mismo cristal, pero de noche. También se le conoce como Mata Nero, Frutiger Dark o Frutiger Ego. " +
+              "Cambia los cielos azules por fondos negros o muy oscuros, y las burbujas por esferas de vidrio que brillan en verde y azul eléctrico."),
+            DA(2, "02_Origen", "¿Por qué nace?",
+              "Aparece a principios de los 2000 como una variante del Frutiger Aero, cuando el Y2K Futurism daba paso a un diseño más brillante. " +
+              "El Frutiger Aero mostraba naturaleza y optimismo; el Dark Aero dejó lo ecológico y puso el foco en la electrónica. " +
+              "Servía para anunciar tecnología de gama alta, y su look limpio siguió usándose después de la caída del Frutiger Aero."),
+            DA(3, "03_Historia", "Cómo se llegó al Dark Aero",
+              "Del plástico translúcido y el cromo del Y2K Futurism (1999-2002) se pasó a los cielos y burbujas del Frutiger Aero. Con Windows Vista llegó el vidrio Aero, " +
+              "y hacia 2010 el cine, los juegos de velocidad y la música electrónica subieron la versión nocturna. El diseño plano de 2013 la apagó, " +
+              "pero hoy vuelve por nostalgia, ya con el nombre de Dark Aero. Casi todo lo que se sabe viene de wikis de la comunidad: hay poca documentación oficial."),
+            DA(4, "04_Marcas", "Marcas y productos",
+              "Las wikis de la comunidad la ven en Windows Longhorn (la beta de Vista) y en el fondo por defecto de Windows 10 (2015), en los fondos de los teléfonos Sony Xperia (2011-2014), " +
+              "en el Coverflow de iOS, en la Nintendo 3DS negra, en los primeros teléfonos Droid de Android y en la publicidad de los chicles 5 Gum."),
+            DA(5, "05_CineJuegos", "Cine, juegos y música",
+              "Fuera del trabajo se asocia con películas como Cars (2006), Cars 2 (2011) y TRON: Legacy (2010); con juegos como Need for Speed: Carbon (2006), Split/Second (2010) o Audiosurf (2008); " +
+              "con la electrónica de deadmau5 y TheFatRat, y con temas de PC como \"Only Black\" de Windows 7 o SkeuoCord para Discord (2021)."),
+            DA(6, "06_Ciudad", "La ciudad",
+              "Esta zona es una ciudad Dark Aero de noche: torres de vidrio negro, neón verde y reflejos en el piso mojado. " +
+              "Hay 10 orbes verdes por encontrar, seis a pie de calle y cuatro en las alturas: sube las torres con las plataformas de salto, cruza el puente de cristal y recórrela en moto."),
+            DA(7, "07_CubosNegros", "Cubos de obsidiana",
+              "Cubos negros pulidos que reflejan una luz blanca muy limpia. Renders 3D como este fueron fondos de pantalla muy descargados a finales de los 2000. " +
+              "El negro brillante, que a veces se llamaba \"negro piano\", era el acabado de moda en la electrónica de la época, como la primera PlayStation 3: elegante, nocturno y lleno de reflejos, igual que el Dark Aero."),
+            DA(8, "08_PlanetaVerde", "El planeta digital",
+              "Un globo terráqueo de vidrio verde brilla sobre un piso de hexágonos, rodeado de cintas de luz. " +
+              "Es la cara tecnológica del Dark Aero: el planeta ya no es de pasto y agua como en el Frutiger Aero, sino una red de luz. " +
+              "Imágenes así abrían presentaciones, programas y videos de tecnología de la época."),
+            DA(9, "09_CristalVerde", "Cristal verde líquido",
+              "Formas negras y pulidas atravesadas por un vidrio verde que parece líquido. Es el Dark Aero en estado puro: fondo oscuro, brillo de alto contraste y un verde eléctrico que parece encendido desde dentro. " +
+              "El verde sobre negro también se volvió el color de muchos productos de juego de esos años, como la Xbox 360."),
+            new Def { id = "momento_koi_holograma", zona = "DarkAero", tipo = "momento", orden = 20, version = 1, titulo = "El koi mariposa de luz",
+                      descripcion = "Un koi gigante hecho de luz nada en el cielo de la ciudad. Por sus aletas largas y ondulantes se parece al koi mariposa, " +
+                                    "que en Japón llaman hirenaga, \"aleta larga\". Esta variedad salió de cruzar koi con carpas de aletas largas; la historia más repetida dice que venían de Indonesia, " +
+                                    "y se hizo famosa en Estados Unidos con el nombre de butterfly koi. Los koi de colores, o nishikigoi, se criaron primero en Japón, en la región de Niigata.",
+                      colores = "Naranja y blanco, con el brillo aqua de un holograma.",
+                      dato = "En la leyenda china de la Puerta del Dragón, la carpa que logra subir la cascada se convierte en dragón. Por eso el koi es un símbolo de perseverancia.",
+                      pista = "Mira al cielo de Dark Aero: cuando veas el ícono de la cámara sobre el koi gigante, tómale una foto.",
+                      objeto = "Pez_Holograma_Gigante", altura = 6f, aviso = 260f, foto = 280f, seguir = true },
+            new Def { id = "darkaero_orbes", zona = "DarkAero", tipo = "info", orden = 30, version = 1, titulo = "La ciudad encendida",
+                      descripcion = "Encontraste los 10 orbes verdes de Dark Aero, en la calle y en lo alto de las torres. Ganaste la recompensa \"Luces de la ciudad\".",
+                      pista = "Encuentra los 10 orbes verdes de Dark Aero.", imagen = "06_Ciudad" },
+
+            // ---------- Frutiger Evil: páginas del terminal, tipos de ventana emergente y el logro del minijuego
+            E(1, "Hist_1_Aero", "¿Qué es Frutiger Aero?",
+              "Es la estética digital que dominó desde mediados de los 2000 hasta inicios de los 2010: superficies brillantes y translúcidas, burbujas, gotas de agua, cielos azules, pasto y naturaleza mezclada con tecnología. " +
+              "Piensa en las interfaces de cristal de aquella época (como Windows Aero), los fondos de pantalla con peces y los botones que parecían de gel.", PistaTerminal),
+            E(2, "Hist_2_Aqua", "La promesa",
+              "Frutiger Aero vendía una idea simple: la tecnología es limpia, amable y transparente, y el futuro es un lugar soleado. Todo se veía fresco y húmedo, como recién lavado. " +
+              "En este juego esa cara es la zona Frutiger Aqua: agua clara, luz y calma.", PistaTerminal),
+            E(3, "Hist_4_Rotura", "Frutiger Evil: algo se rompe",
+              "Frutiger Evil es la versión que inventamos para este juego: qué pasa cuando el optimismo caduca. Las ventanas emergentes no paran, los premios son mentira, aparecen virus y errores, " +
+              "y la interfaz amable empieza a insistir demasiado. El brillo sigue ahí, pero ya no es de fiar.", PistaTerminal),
+            E(4, "Hist_5_Oficinas", "Las oficinas rojas",
+              "El escenario son oficinas abandonadas, de pasillos infinitos al estilo Backrooms: luz roja tenue, alfombras quemadas, humo, murciélagos y carteles de peligro. " +
+              "Aun así quedan restos de Aero: burbujas rojas translúcidas con esqueletos de peces dentro y una piscina de agua roja contaminada.", PistaTerminal),
+            E(5, "Hist_6_Mision", "Tu misión",
+              "Cierra las 12 ventanas emergentes caminando hasta ellas. Cuidado con las ventanas trampa: en vez de cerrarse, se multiplican. " +
+              "Al terminar, vuelve al Lobby por el portal.", PistaTerminal),
+            V(10, "premio", "Vent_Premio", "El premio falso",
+              "\"¡Felicidades! Eres el visitante 1.000.000\". Mensajes así llenaban la web de los 2000: prometían un premio para que hicieras clic, y detrás solo había publicidad o algo peor. " +
+              "Aquí el brillo de la ventana es el anzuelo."),
+            V(11, "error", "Vent_Error", "La ventana de error",
+              "El cuadro de error con su botón de aceptar era parte del día a día con las computadoras de la época. " +
+              "En Frutiger Evil los errores ya no avisan de un problema: son el paisaje."),
+            V(12, "virus", "Vent_Virus", "La alerta de virus",
+              "Las alertas falsas de virus imitaban a los antivirus de verdad para asustar y vender programas inútiles; por eso se les llamó scareware. " +
+              "Esta ventana usa el mismo truco: miedo con acabado brillante."),
+            V(13, "trampa", "Vent_Trampa", "La ventana trampa",
+              "Algunas ventanas emergentes abrían otras nuevas cada vez que intentabas cerrarlas. " +
+              "En el minijuego, las trampas hacen lo mismo: al tocarlas se multiplican en lugar de contar."),
+            new Def { id = "evil_sistema_limpio", zona = "Evil", tipo = "info", orden = 20, version = 1, titulo = "Sistema limpio",
+                      descripcion = "Cerraste todas las ventanas emergentes de las oficinas de Frutiger Evil sin dejarte engañar por los premios falsos. " +
+                                    "La luz roja no cambia, pero el sistema por fin quedó en silencio. Ganaste la recompensa \"Antivirus humano\".",
+                      pista = "Cierra todas las ventanas emergentes de Frutiger Evil.", imagen = "Hist_6_Mision" },
+
             // ---------- Mariposario: fichas de las especies (HU-51). La descripción sale de la Mariposapedia.
             M(1, "Mariposa de Cristal", "Azul, aqua, lima, rosa, ámbar y violeta: seis variantes de vidrio.",
               "Es la única especie del mariposario que vuela en seis colores; cuando pasa una bandada parece confeti de vidrio.", PistaMariposa),
@@ -176,6 +252,19 @@ public static class CrearEntradasAeropedia
 
     static Def K(int orden, string imagen, string titulo, string descripcion, string pista) =>
         new Def { id = "kiosco_" + imagen, zona = "Hub", tipo = "info", orden = orden, version = 4, titulo = titulo, descripcion = descripcion, pista = pista, imagen = imagen };
+
+    static Def DA(int orden, string imagen, string titulo, string descripcion) =>
+        new Def { id = "kiosco_" + imagen, zona = "DarkAero", tipo = "info", orden = orden, version = 1, titulo = titulo, descripcion = descripcion,
+                  pista = "Una de las imágenes de la pantalla Aeropedia de Dark Aero. Acércate y presiona E.", imagen = imagen };
+
+    const string PistaTerminal = "Una de las páginas del terminal del vestíbulo de Frutiger Evil. Acércate y presiona E.";
+
+    static Def E(int orden, string imagen, string titulo, string descripcion, string pista) =>
+        new Def { id = "evil_" + imagen, zona = "Evil", tipo = "info", orden = orden, version = 1, titulo = titulo, descripcion = descripcion, pista = pista, imagen = imagen };
+
+    static Def V(int orden, string tipo, string imagen, string titulo, string descripcion) =>
+        new Def { id = "evil_ventana_" + tipo, zona = "Evil", tipo = "info", orden = orden, version = 1, titulo = titulo, descripcion = descripcion,
+                  pista = "Atrapa una ventana emergente de este tipo en las oficinas de Frutiger Evil.", imagen = imagen };
 
     const string PistaCarrusel = "Fotografía el carrusel de pantallas que gira sobre el estanque del mariposario, o haz clic en una de sus pantallas.";
 

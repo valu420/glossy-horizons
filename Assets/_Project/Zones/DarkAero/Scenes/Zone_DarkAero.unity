@@ -72396,6 +72396,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1851460328}
+  - {fileID: 1769647928}
   m_Father: {fileID: 67566063}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1033663169
@@ -72417,12 +72418,21 @@ MonoBehaviour:
   - {fileID: 2800000, guid: e9e0cafd57d1fe74ea669a64d270fec8, type: 3}
   - {fileID: 2800000, guid: 82aa27f3c49cd6943b3add1e089eb2ad, type: 3}
   - {fileID: 2800000, guid: 9a87d14b6ba6b014bb372214c5eaa23b, type: 3}
+  - {fileID: 2800000, guid: 2f2caacd1aeda684f9a9300c502387ed, type: 3}
+  - {fileID: 2800000, guid: fbdc5b11845fa6945964b963f2258d85, type: 3}
+  - {fileID: 2800000, guid: d73230585053f5a4395595c5902d5657, type: 3}
   lienzo: {fileID: 1851460329}
   tamanoPantalla: {x: 3.55, y: 2}
   segundosPorImagen: 7
   imagenInicial: 0
-  distanciaAviso: 3.5
+  distanciaAviso: 6
   duracionVuelo: 0.6
+  avisoDelante: 1
+  mostrarFicha: 1
+  zona: DarkAero
+  prefijoRegistro: kiosco_
+  tinte: {r: 0.3, g: 1, b: 0.55, a: 1}
+  contorno: {r: 0.02, g: 0.22, b: 0.1, a: 1}
   orbe: {fileID: 21300000, guid: 26fec8718ce921e4f896e562ff874c49, type: 3}
   brillo: {fileID: 21300000, guid: 14cce560b0bf6314d884d638d3c5175b, type: 3}
   cerrar: {fileID: 21300000, guid: d9ce0417345eff54cbd87b86b9196e61, type: 3}
@@ -124824,6 +124834,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1767979219}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1769647927
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1769647928}
+  m_Layer: 0
+  m_Name: Huella_DA_ee2abc42e
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1769647928
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1769647927}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1033663168}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1770976707
 PrefabInstance:
   m_ObjectHideFlags: 0

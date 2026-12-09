@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_evil_ventana_virus
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: evil_ventana_virus
+  zona: Evil
+  tipo: info
+  titulo: La alerta de virus
+  imagen: {fileID: 2800000, guid: 1166411a4434c7e4b8aac2634a36f5e2, type: 3}
+  descripcion: "Las alertas falsas de virus imitaban a los antivirus de verdad para asustar y vender programas in\xFAtiles; por eso se les llam\xF3 scareware. Esta ventana usa el mismo truco: miedo con acabado brillante."
+  colores: 
+  datoCurioso: 
+  pista: Atrapa una ventana emergente de este tipo en las oficinas de Frutiger Evil.
+  orden: 12
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

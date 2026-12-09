@@ -295,7 +295,7 @@ public partial class AnimacionGel : MonoBehaviour
         float pe = pesoEmote;
 
         // ---------- Dormir y despertar ----------
-        bool activo = velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco;
+        bool activo = velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco || sosteniendoCamara;
         if (activo)
         {
             if (Durmiendo) Despertar();
@@ -352,6 +352,7 @@ public partial class AnimacionGel : MonoBehaviour
         Vector3 aplastar = new Vector3(1f + s * 0.6f - estiraAire * 0.5f, (1f - s + estiraAire) * respira, 1f + s * 0.6f - estiraAire * 0.5f);
         aplastar = Vector3.Scale(aplastar, Vector3.Lerp(Vector3.one, pose.escala, pe));
         aplastar = Vector3.Scale(aplastar, AplastarCharco());                               // emote Gelatina (se derrite)
+        aplastarCamara = aplastar;                                                          // HU-45: la cámara en manos lo sigue
         // Mareado: vueltas del cuerpo entero (con Slerp, para que al terminar no "desgire")
         giroTodo = Quaternion.Slerp(Quaternion.identity, Quaternion.AngleAxis(pose.giro, Vector3.up), pe);
         if (modelo != null) modelo.localScale = Vector3.Scale(escalaModelo, aplastar);
@@ -441,7 +442,7 @@ public partial class AnimacionGel : MonoBehaviour
             Vector3 off = new Vector3(0f, Mathf.Max(0f, Mathf.Cos(f)) * alturaPaso, Mathf.Sin(f) * paso)
                         + new Vector3(0f, 0.06f, 0f) * pesoSubida                       // al subir los recoge
                         + new Vector3(p.lado * 0.05f, -0.07f, 0f) * pesoCaida;          // al caer cuelgan
-            off = Vector3.Lerp(off, p == pieD ? pose.pieD : pose.pieI, pe);         // emote (bailar, patalear)
+            off = Vector3.Lerp(off, p == pieD ? pose.pieD : pose.pieI, poseCamaraVisible ? 0f : pe);   // emote (bailar, patalear); con la cámara los pies siguen caminando
             Mover(p, off, Quaternion.identity, aplastar, dt);
         }
 

@@ -18,6 +18,8 @@ namespace GlossyHorizons.Core.EditorTools
         const string RutaModelo = Carpeta + "/CamaraBot.fbx";
         public const string RutaPrefab = "Assets/_Project/Core/Prefabs/CamaraBot.prefab";
         const float AspectoPantalla = 1.333f;   // ancho/alto de la pantalla (lo calculó el script de Blender)
+        /// <summary>Súbela al cambiar el modelo o el prefab: el prefab se rearma solo al abrir Unity (ActualizarCamaraBot).</summary>
+        public const int VersionModelo = 2;
 
         [MenuItem("Glossy Horizons/CamaraBot/Crear prefab")]
         static void Menu()
@@ -77,6 +79,19 @@ namespace GlossyHorizons.Core.EditorTools
                 go.name = "CamaraBot";
                 Transform Buscar(string n) => go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == n);
 
+                // Pivote "Camara" en el centro del cuerpo (el FBX lo trae todo colgando de la raíz: ver camarabot_blender.py).
+                // Para reacomodar los hijos hay que desarmar la instancia del modelo.
+                PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                var cuerpoMalla = Buscar("Cuerpo");
+                var pivote = new GameObject("Camara").transform;
+                pivote.SetParent(go.transform, false);
+                pivote.localPosition = cuerpoMalla != null ? cuerpoMalla.localPosition : new Vector3(0f, 0.377f, 0f);
+                foreach (var n in new[] { "Cuerpo", "Tapa", "Pantalla", "Boton_1", "Boton_2", "Boton_3", "Boton_4" })
+                {
+                    var t = Buscar(n);
+                    if (t != null) t.SetParent(pivote, true);
+                }
+
                 // por si el importador no aplicó el remapeo: asignar por nombre
                 foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                 {
@@ -91,7 +106,8 @@ namespace GlossyHorizons.Core.EditorTools
                 }
 
                 var bot = go.AddComponent<CamaraBot>();
-                bot.cuerpo = Buscar("Camara");
+                bot.versionModelo = VersionModelo;
+                bot.cuerpo = pivote;
                 var pantalla = Buscar("Pantalla");
                 bot.pantalla = pantalla != null ? pantalla.GetComponent<Renderer>() : null;
                 bot.botones = Enumerable.Range(1, 4).Select(i => Buscar("Boton_" + i)).Where(b => b != null).ToArray();
@@ -185,6 +201,25 @@ namespace GlossyHorizons.Core.EditorTools
             m.SetColor("_BaseColor", new Color(0.45f, 0.97f, 1f));
             EditorUtility.SetDirty(m);
             return m;
+        }
+    }
+
+    /// <summary>Si el prefab de la CamaraBot falta o es de una versión anterior del modelo, lo vuelve a armar solo.</summary>
+    [InitializeOnLoad]
+    static class ActualizarCamaraBot
+    {
+        static ActualizarCamaraBot() { EditorApplication.update += Revisar; }
+
+        static void Revisar()
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            EditorApplication.update -= Revisar;
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>(CamaraBotBuilder.RutaPrefab);
+            var bot = p != null ? p.GetComponent<CamaraBot>() : null;
+            if (bot != null && bot.versionModelo >= CamaraBotBuilder.VersionModelo) return;
+            Debug.Log("[CamaraBot] El prefab es de un modelo anterior: lo vuelvo a crear.");
+            try { CamaraBotBuilder.CrearPrefab(); }
+            catch (System.Exception e) { Debug.LogError("[CamaraBot] No se pudo rearmar el prefab: " + e); }
         }
     }
 }

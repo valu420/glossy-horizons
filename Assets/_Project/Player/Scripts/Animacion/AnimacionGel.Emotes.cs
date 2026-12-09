@@ -58,6 +58,7 @@ public partial class AnimacionGel
         EmoteEmpezado?.Invoke(indice);
         if (indice == 8) { EntrarCharco(); return true; }                   // Gelatina: se queda derretido
         emote = emoteMostrado = indice;
+        poseCamaraVisible = false;                                          // si venía bajando la cámara, el emote manda
         tEmote = 0f;
         siguienteParticula = 0f;
         quieto = 0f;
@@ -85,9 +86,12 @@ public partial class AnimacionGel
                 else EmitirParticulas(dt);
             }
         }
-        pesoEmote = Suavizar(pesoEmote, emote >= 0 ? 1f : 0f, emote >= 0 ? 10f : 6f, dt);
-        if (pesoEmote < 0.001f) emoteMostrado = -1;
-        pose = emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
+        // HU-45: sostener la cámara usa la misma mezcla que los emotes (ver AnimacionGel.Camara.cs)
+        bool conPose = emote >= 0 || sosteniendoCamara;
+        if (sosteniendoCamara) { tCamara += dt; poseCamaraVisible = true; }
+        pesoEmote = Suavizar(pesoEmote, conPose ? 1f : 0f, conPose ? (sosteniendoCamara ? 7f : 10f) : 6f, dt);
+        if (pesoEmote < 0.001f) { emoteMostrado = -1; poseCamaraVisible = sosteniendoCamara; }
+        pose = poseCamaraVisible ? PoseCamara(tCamara) : emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
         ActualizarParticulas(dt);
         ActualizarEstela(dt);                       // Bailar: pentagrama en espiral con notas
         ActualizarEnojo();                          // Enojado: la cabeza se pone roja arriba

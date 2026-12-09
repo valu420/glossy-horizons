@@ -1,7 +1,8 @@
 # CamaraBot (Glossy Horizons): la camarita-personaje con la cara del HelperBot en su pantalla trasera.
 # Se corre con Blender 4.5 sin ventana:
-#   blender -b --factory-startup --python ArteFuente/CamaraBot/camarabot_blender.py -- <carpeta del proyecto> <modelo fuente .fbx> [--preview <carpeta>]
+#   blender -b --factory-startup --python ArteFuente/CamaraBot/camarabot_blender.py -- <carpeta del proyecto> <modelo fuente .fbx o .blend> [--preview <carpeta>]
 # El modelo fuente es "digital camera 3d model" (FBX de Tripo, ~5 M de triángulos, con texturas 4K en <nombre>.fbm).
+# Importar ese FBX pide varios GB de memoria; también sirve un .blend que ya tenga la malla reducida y las texturas empacadas.
 #
 # Qué hace:
 #   1. Importa el FBX, une vértices repetidos y lo reduce a ~60 mil triángulos (se ve igual, pesa 50 veces menos).
@@ -14,11 +15,11 @@
 #      metálico R / suavidad A) a 2K, y guarda ArteFuente/CamaraBot/CamaraBot.blend para editar a mano.
 #
 # Jerarquía:  CamaraBot (vacío, en el piso)
-#               └ Camara (vacío, centro del cuerpo: Unity la hace levitar/inclinar)
-#                    ├ Cuerpo       (malla original reducida, material Camara_Cuerpo)
-#                    ├ Tapa         (tapa trasera + bisel + tornillos: Camara_Tapa, Camara_Bisel, Camara_Tornillo)
-#                    ├ Pantalla     (material Camara_Pantalla; la cara la dibuja Unity)
-#                    └ Boton_1..4   (material Camara_Boton; origen en la base, se hunden hacia +Y local de Blender)
+#               ├ Cuerpo       (malla original reducida, material Camara_Cuerpo; origen en el centro del cuerpo)
+#               ├ Tapa         (tapa trasera + bisel + tornillos: Camara_Tapa, Camara_Bisel, Camara_Tornillo)
+#               ├ Pantalla     (material Camara_Pantalla; la cara la dibuja Unity)
+#               └ Boton_1..4   (material Camara_Boton; origen en la base, se hunden hacia +Y local de Blender)
+# En Unity, CamaraBotBuilder agrupa todo bajo un pivote "Camara" (centro del cuerpo) que levita e inclina.
 import bpy, bmesh, math, os, sys, glob
 import numpy as np
 from mathutils import Vector, Matrix
@@ -141,8 +142,15 @@ def origen_en(ob, punto):
 
 
 # ================================================================== 1. modelo fuente
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=fuente)
+if fuente.lower().endswith(".blend"):
+    # fuente ya reducida (un .blend con la malla y sus texturas empacadas): usa mucha menos memoria
+    bpy.ops.wm.open_mainfile(filepath=fuente)
+    for img in bpy.data.images:
+        if img.packed_file is None and img.source == 'FILE':
+            img.reload()
+else:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=fuente)
 cuerpo = [o for o in bpy.data.objects if o.type == 'MESH'][0]
 for o in [o for o in bpy.data.objects if o != cuerpo]:
     bpy.data.objects.remove(o)
@@ -299,17 +307,16 @@ tapa.name = tapa.data.name = "Tapa"
 bpy.ops.object.mode_set(mode='OBJECT')
 
 # ================================================================== jerarquía
+# Todo cuelga directo de la raíz (vacío en el origen, sin giro): con "Bake Space Transform" el exportador
+# guarda mal los hijos de un vacío que NO está en el origen (quedaban girados 90°). El pivote "Camara"
+# lo crea CamaraBotBuilder en Unity, en el centro del cuerpo (origen de Cuerpo/Tapa/Pantalla).
 raiz_ob = bpy.data.objects.new("CamaraBot", None)
 bpy.context.collection.objects.link(raiz_ob)
-camara = bpy.data.objects.new("Camara", None)
-camara.location = (0, 0, CENTRO_Z)
-bpy.context.collection.objects.link(camara)
 for o in (cuerpo, tapa, pantalla):
     origen_en(o, (0, 0, CENTRO_Z))
 bpy.context.view_layer.update()
-emparentar(camara, raiz_ob)
 for o in (cuerpo, tapa, pantalla, *botones):
-    emparentar(o, camara)
+    emparentar(o, raiz_ob)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.material_slot_remove_unused()
 

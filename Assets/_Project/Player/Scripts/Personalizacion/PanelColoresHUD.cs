@@ -38,7 +38,7 @@ public class PanelColoresHUD : MonoBehaviour
 
     public void Abrir()
     {
-        if (panel == null) return;
+        if (panel == null || ModoCamaraHUD.EnUso) return;   // en modo cámara (HU-45) no se abren otras ventanas
         var jugador = FindAnyObjectByType<ControladorJugador>();
         if (jugador != null && !jugador.EnSuelo)
         {

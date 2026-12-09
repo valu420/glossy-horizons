@@ -9,7 +9,7 @@ namespace GlossyHorizons.Core.EditorTools
 {
     /// <summary>
     /// Crea el mirador al mar en el lóbulo este de la isla: camino recto desde la puerta Este del lobby,
-    /// plataforma de madera semicircular con barandilla de cromo y vidrio, telescopios, bancas, faro,
+    /// plataforma de madera semicircular con barandilla de cromo y vidrio, bancas, faro,
     /// glorieta, faroles y arbustos. Todo son primitivas generadas por código.
     /// Menú: Glossy Horizons > Hub > Crear mirador (este). Es idempotente (reconstruye "Zona_Mirador").
     /// Si ya existe la isla, la regenera al final para que el pasto no atraviese el mirador.
@@ -49,7 +49,6 @@ namespace GlossyHorizons.Core.EditorTools
             var deck = Group("Plataforma", root.transform, new Vector3(DeckX, top + 0.02f, 0f));
             BuildDeck(deck);
             BuildRailing(deck);
-            BuildTelescopes(deck);
             BuildBenches(deck);
             BuildEntranceArch(deck);
             BuildLighthouse(root.transform, new Vector3(82f, top + 0.02f, -17f));
@@ -191,6 +190,7 @@ namespace GlossyHorizons.Core.EditorTools
             }
         }
 
+        // (los telescopios se quitaron del mirador; se deja la función por si se quieren de vuelta)
         static void BuildTelescopes(Transform deck)
         {
             var g = Group("Telescopios", deck, Vector3.zero);

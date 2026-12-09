@@ -61,7 +61,7 @@ public class Mariposapedia : MonoBehaviour
     /// <summary>Las placas la llaman mientras el jugador está cerca, para que el estudio siga dibujando.</summary>
     public void Mantener() => ultimoUso = Time.time;
 
-    void OnDestroy() { if (Instancia == this) Instancia = null; if (rt != null) rt.Release(); }
+    void OnDestroy() { if (Instancia == this) Instancia = null; if (rt != null) rt.Release(); if (rtFichas != null) rtFichas.Release(); }
 
     // ------------------------------------------------------------------ estudio 3D
     void Preparar()
@@ -110,6 +110,12 @@ public class Mariposapedia : MonoBehaviour
         var e = datos.especies[i];
         if (e.prefab == null) return;
         modelo = Instantiate(e.prefab, pivote, false);
+        PrepararModelo(modelo, pivote);
+    }
+
+    // deja el modelo de una especie quieto y centrado en el pivote del estudio
+    void PrepararModelo(GameObject modelo, Transform pivote)
+    {
         modelo.transform.localPosition = Vector3.zero;
         modelo.transform.localRotation = Quaternion.identity;
         foreach (var t in modelo.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Capa;
@@ -128,11 +134,78 @@ public class Mariposapedia : MonoBehaviour
         }
     }
 
+    float registrarEn = -1f;                     // Aeropedia (HU-51): cuándo guardar la especie abierta (ya dibujada en el estudio)
+
+    // ------------------------------------------------------------------ Aeropedia (HU-51, CA1)
+    // Al usar el punto con E se registran todas las especies que se exhiben: un segundo estudio, apartado y sin que se
+    // vea, dibuja cada especie que falta (una cada pocos cuadros) y la guarda en la Aeropedia con su ficha.
+    Camera camFichas; Transform pivoteFichas; RenderTexture rtFichas; GameObject modeloFicha;
+    readonly System.Collections.Generic.Queue<int> porFichar = new System.Collections.Generic.Queue<int>();
+    int indiceFicha, cuadrosFicha;
+
+    void FicharTodas()
+    {
+        if (datos == null) return;
+        for (int i = 0; i < datos.especies.Length; i++)
+            if (!RegistroAeropedia.Tiene("mariposa_" + datos.especies[i].nombre) && !porFichar.Contains(i)) porFichar.Enqueue(i);
+    }
+
+    void ProcesarFichas()
+    {
+        if (camFichas == null)
+        {
+            var raiz = new GameObject("Estudio_Fichas").transform;
+            raiz.SetParent(pivote.parent, false);
+            raiz.localPosition = new Vector3(40f, 0f, 0f);
+            pivoteFichas = new GameObject("Pivote").transform;
+            pivoteFichas.SetParent(raiz, false);
+            rtFichas = new RenderTexture(768, 768, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4, name = "RT_Fichas" };
+            var cgo = new GameObject("Camara_Fichas");
+            cgo.transform.SetParent(raiz, false);
+            cgo.transform.localPosition = new Vector3(0f, 0f, -1.75f);
+            camFichas = cgo.AddComponent<Camera>();
+            camFichas.targetTexture = rtFichas;
+            camFichas.clearFlags = CameraClearFlags.SolidColor;
+            camFichas.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            camFichas.cullingMask = 1 << Capa;
+            camFichas.fieldOfView = 28f;
+            camFichas.nearClipPlane = 0.05f; camFichas.farClipPlane = 20f;
+            camFichas.allowHDR = false;
+            camFichas.enabled = false;
+        }
+        if (modeloFicha == null)
+        {
+            while (porFichar.Count > 0)
+            {
+                int i = porFichar.Dequeue();
+                var e = datos.especies[i];
+                if (e.prefab == null || RegistroAeropedia.Tiene("mariposa_" + e.nombre)) continue;
+                modeloFicha = Instantiate(e.prefab, pivoteFichas, false);
+                PrepararModelo(modeloFicha, pivoteFichas);
+                pivoteFichas.localRotation = Quaternion.Euler(PitchInicial, YawInicial, 0f);
+                indiceFicha = i; cuadrosFicha = 0;
+                camFichas.enabled = true;
+                return;
+            }
+            camFichas.enabled = false;
+            return;
+        }
+        if (++cuadrosFicha < 4) return;                     // que la pose de las alas ya esté puesta
+        CatalogoAeropedia.RegistrarMariposa(datos.especies[indiceFicha], rtFichas);
+        Destroy(modeloFicha); modeloFicha = null;
+    }
+
     void Update()
     {
         float dt = Time.unscaledDeltaTime;
         bool dibujar = Abierta || Time.time - ultimoUso < 0.5f;
         if (camEstudio.enabled != dibujar) camEstudio.enabled = dibujar;
+        if (porFichar.Count > 0 || modeloFicha != null) ProcesarFichas();
+        if (Abierta && registrarEn > 0f && Time.unscaledTime >= registrarEn && datos != null && actual >= 0 && actual < datos.especies.Length)
+        {
+            registrarEn = -1f;
+            CatalogoAeropedia.RegistrarMariposa(datos.especies[actual], rt);
+        }
 
         if (!Abierta)
         {
@@ -182,6 +255,7 @@ public class Mariposapedia : MonoBehaviour
         animacion = 0f; grupo.alpha = 0f;
         yaw = yawObj = YawInicial; pitch = pitchObj = PitchInicial; zoomObj = 1f; ultimoToque = Time.unscaledTime;
         Seleccionar(especie);
+        FicharTodas();                                      // Aeropedia (HU-51): se registran todas las especies
     }
 
     public void Cerrar()
@@ -200,6 +274,7 @@ public class Mariposapedia : MonoBehaviour
     {
         if (datos == null || datos.especies.Length == 0) return;
         MostrarEspecie(i);
+        if (Abierta) registrarEn = Time.unscaledTime + 0.4f;   // Aeropedia (HU-51): cuando ya se vea en el estudio
         var e = datos.especies[actual];
         if (tNombre == null) return;
         tNombre.text = e.nombre;

@@ -78,7 +78,7 @@ public class MariposapediaPlaca : MonoBehaviour
         bool mostrar = soyLaMasCercana && !mp.Abierta;
         avisoAlfa = Mathf.MoveTowards(avisoAlfa, mostrar ? 1f : 0f, Time.deltaTime * 5f);
         var k = Keyboard.current;
-        if (mostrar && k != null && k.eKey.wasPressedThisFrame) mp.Abrir(mp.EspecieActual);
+        if (mostrar && k != null && k.eKey.wasPressedThisFrame && !AeropediaHUD.EnUso) mp.Abrir(mp.EspecieActual);
     }
 
     void LateUpdate()

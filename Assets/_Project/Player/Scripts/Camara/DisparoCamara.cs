@@ -103,7 +103,8 @@ public class DisparoCamara : MonoBehaviour
         if (Time.unscaledTime - ultimoDisparo < esperaEntreFotos) return;
         ultimoDisparo = Time.unscaledTime;
 
-        // 1) primero la foto (antes de cualquier efecto)
+        // 1) primero la foto (antes de cualquier efecto). Aeropedia (HU-53): ¿sale un momento para fotografiar?
+        var momento = MomentoFoto.Evaluar(Camera.main);
         var nueva = Capturar();
         if (nueva == null) { modo.MostrarAviso("No se pudo tomar la foto"); return; }
         var anterior = UltimaFoto;
@@ -113,8 +114,11 @@ public class DisparoCamara : MonoBehaviour
         // 2) guardar en el disco (en segundo plano)
         if (tarjetas.Count == 0) { enRafaga = guardadas = fallidas = 0; }
         enRafaga++; pendientes++;
+        if (momento != null) { AeropediaHUD.SonarMomento(); momento.Registrar(nueva); }
+        string idMomento = momento != null && momento.entrada != null ? momento.entrada.id : null;
         AlbumFotos.Guardar(nueva, ruta =>
         {
+            if (ruta != null) RegistroAeropedia.AnotarFoto(ruta, idMomento);
             pendientes = Mathf.Max(0, pendientes - 1);
             if (ruta != null) guardadas++; else fallidas++;
             ActualizarTexto(true);
@@ -162,6 +166,7 @@ public class DisparoCamara : MonoBehaviour
         if (w < 16 || h < 16) return null;
 
         var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        MomentoFoto.Ocultar(true);                          // los íconos de los momentos no salen en la foto (HU-52)
         var pedido = new RenderPipeline.StandardRequest { destination = rt };
         if (RenderPipeline.SupportsRenderRequest(cam, pedido)) RenderPipeline.SubmitRenderRequest(cam, pedido);
         else
@@ -169,6 +174,7 @@ public class DisparoCamara : MonoBehaviour
             var antes = cam.targetTexture;
             cam.targetTexture = rt; cam.Render(); cam.targetTexture = antes;
         }
+        MomentoFoto.Ocultar(false);
 
         if (Filtro != null)
         {

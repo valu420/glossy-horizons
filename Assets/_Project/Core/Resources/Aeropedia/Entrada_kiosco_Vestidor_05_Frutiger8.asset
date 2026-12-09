@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_Vestidor_05_Frutiger8
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_Vestidor_05_Frutiger8
+  zona: Hub
+  tipo: info
+  titulo: "La casa del \xE1rbol soleado"
+  imagen: {fileID: 2800000, guid: dbde89d8a3af3f14e9f1ccc0c71318dd, type: 3}
+  descripcion: "Una casita entre \xE1rboles, globos aerost\xE1ticos, mariposas y un delf\xEDn saltando en el cielo. La naturaleza exagerada y feliz es el coraz\xF3n de esta est\xE9tica. Hacia 2013 el dise\xF1o plano, como el de iOS 7, reemplaz\xF3 estos mundos brillantes. Hoy vuelven gracias a la nostalgia de quienes crecieron con ellos, y hasta el dise\xF1o Liquid Glass de 2025 se compara con el Frutiger Aero."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes del kiosco del vestidor, en el Glossy Hub. Ac\xE9rcate y presiona E."
+  orden: 9
+  versionTexto: 3
+  objetoEnEscena: 
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

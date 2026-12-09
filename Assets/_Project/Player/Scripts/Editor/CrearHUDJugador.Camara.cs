@@ -24,7 +24,7 @@ using UnityEngine.UI;
 public static partial class CrearHUDJugador
 {
     /// <summary>Súbelo cada vez que cambie la interfaz de cámara: el HUD se rearma solo al abrir Unity.</summary>
-    public const int VersionUICamara = 5;   // 2: HU-46 destello y tarjeta · 3: marco perla, montón de fotos y sonido · 4: HU-47 zoom · 5: HU-48 marcos
+    public const int VersionUICamara = 7;   // 2: HU-46 destello y tarjeta · 3: marco perla, montón de fotos y sonido · 4: HU-47 zoom · 5: HU-48 marcos · 6: botones lima
 
     static readonly Color NaranjaFecha = new Color(1f, 0.58f, 0.12f);
 
@@ -39,6 +39,7 @@ public static partial class CrearHUDJugador
 
         var control = hud.gameObject.AddComponent<ModoCamaraHUD>();
         control.versionUI = VersionUICamara;
+        control.sonidoAntesDeHablar = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Player/Audio/Aeropedia/AntesDeHablar.mp3");
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CamaraBotBuilder.RutaPrefab);
         if (prefab == null) prefab = CamaraBotBuilder.CrearPrefab();
         control.prefabCamaraMano = prefab;
@@ -154,9 +155,9 @@ public static partial class CrearHUDJugador
         rp.anchoredPosition = new Vector2(-Margen - 40f - AnchoP / 2f, 0f); rp.sizeDelta = new Vector2(AnchoP, AltoP);
         control.panelBotones = rp;
         control.botonFoto = BotonEnPanel("BotonFoto", panel.transform, spOrbeLima, icoFoto, spBrillo, 156f, "Tomar foto", 250f, fuente);
-        control.botonAcercar = BotonEnPanel("BotonAcercar", panel.transform, spOrbeAqua, icoMas, spBrillo, 108f, "Acercar", 70f, fuente);
-        control.botonAlejar = BotonEnPanel("BotonAlejar", panel.transform, spOrbeAqua, icoMenos, spBrillo, 108f, "Alejar", -90f, fuente);
-        control.botonMarcos = BotonEnPanel("BotonMarcos", panel.transform, spOrbeAqua, icoMarcos, spBrillo, 108f, "Marcos", -250f, fuente);
+        control.botonAcercar = BotonEnPanel("BotonAcercar", panel.transform, spOrbeLima, icoMas, spBrillo, 108f, "Acercar", 70f, fuente);
+        control.botonAlejar = BotonEnPanel("BotonAlejar", panel.transform, spOrbeLima, icoMenos, spBrillo, 108f, "Alejar", -90f, fuente);
+        control.botonMarcos = BotonEnPanel("BotonMarcos", panel.transform, spOrbeLima, icoMarcos, spBrillo, 108f, "Marcos", -250f, fuente);
 
         // ---------- Barra inferior: fecha naranja y ayuda ----------
         var inf = new GameObject("BarraInferior", typeof(RectTransform));

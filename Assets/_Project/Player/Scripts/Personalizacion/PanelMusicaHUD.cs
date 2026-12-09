@@ -137,7 +137,7 @@ public class PanelMusicaHUD : MonoBehaviour
 
     public void Abrir()
     {
-        if (panel == null || ModoCamaraHUD.EnUso) return;   // en modo cámara (HU-45) no se abren otras ventanas
+        if (panel == null || ModoCamaraHUD.EnUso || AeropediaHUD.EnUso) return;   // en modo cámara (HU-45) no se abren otras ventanas
         var colores = FindAnyObjectByType<PanelColoresHUD>();
         if (colores != null && colores.Abierto) colores.Cerrar();   // una ventana a la vez
         var emotes = FindAnyObjectByType<PanelEmotesHUD>();

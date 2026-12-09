@@ -2,7 +2,7 @@
 // Menú de Unity: Glossy Horizons > Crear HUD del jugador
 // Crea Player/UI/HUD_Jugador.prefab con:
 //   - cuatro botones orbe abajo a la derecha: Color (abre Personalización), Emotes (abre Emotes),
-//     Cámara (modo cámara, HU-45: CrearHUDJugador.Camara.cs) y Aeropedia (próximamente)
+//     Cámara (modo cámara, HU-45: CrearHUDJugador.Camara.cs) y Aeropedia (E12: CrearHUDJugador.Aeropedia.cs)
 //   - la ventana de Emotes (HU-06): 9 emotes en 3 x 3, tecla G y números 1 a 9
 //   - el cursor del mouse estilo Frutiger Aero
 //   - el panel de colores como ventana de Windows Vista / 7 (vidrio Aero, barra de direcciones,
@@ -114,8 +114,6 @@ public static partial class CrearHUDJugador
 
         // Cámara (HU-45, épica E11): entra al modo cámara (tecla F)
         CrearModoCamara(hud.transform, fuente, spCamaraBurbuja, spCamaraPersonaje, spBrillo, new Vector2(-375f, 105f));
-        // Los demás todavía no tienen función: muestran "próximamente"
-        OrbeProximamente("BotonAeropedia", "¡Aeropedia próximamente!", hud.transform, fuente, spAeropediaBurbuja, spAeropediaPersonaje, spBrillo, new Vector2(-505f, 105f));
 
         // ---------- Panel: ventana de vidrio Aero con fondo vivo ----------
         // Marco de vidrio Aero con el fondo vivo en la franja del título (aurora animada con cintas
@@ -376,6 +374,10 @@ public static partial class CrearHUDJugador
         // ---------- Música: orbe arriba a la izquierda + ventana estilo iTunes (mismo vidrio Aero) ----------
         CrearVentanaMusica(hud.transform, fuente, aurora, spVentana, spReflejo, spCerrarVista, spCampo, spCliente,
                            spHerramientas, spDetalles, spBoton, spBotonAzul, spEmotesBurbuja, spBrillo, spColor);
+
+        // ---------- Aeropedia (épica E12): orbe + ventana estilo visor de fotos + aviso de registro nuevo (tecla Tab) ----------
+        CrearAeropedia(hud.transform, fuente, aurora, spVentana, spReflejo, spCerrarVista, spCampo, spCliente, spHerramientas,
+                       spDetalles, spBoton, spBotonAzul, spAeropediaBurbuja, spAeropediaPersonaje, spBrillo, spColor, new Vector2(-505f, 105f));
 
         // ---------- Guardar ----------
         var prefab = PrefabUtility.SaveAsPrefabAsset(hud, RutaPrefab, out bool ok);

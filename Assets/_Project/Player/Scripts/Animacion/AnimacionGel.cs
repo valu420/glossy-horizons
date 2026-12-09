@@ -99,6 +99,7 @@ public partial class AnimacionGel : MonoBehaviour
     Transform modelo;
     Vector3 escalaModelo;
     Pieza cabeza, cuerpo, manoI, manoD, pieI, pieD;
+    Pieza[] manos, pies;   // arreglos fijos: recorrerlos cada frame no genera basura de memoria
     Ojo[] ojos = new Ojo[0];
     Burbuja burbujaZzz, burbujaExcl;
 
@@ -124,6 +125,7 @@ public partial class AnimacionGel : MonoBehaviour
         cuerpo = Crear("Cuerpo", 0.05f);
         manoI = Crear("Brazo_L", 0.1f); manoD = Crear("Brazo_R", 0.1f);
         pieI = Crear("Pierna_L", 0.04f); pieD = Crear("Pierna_R", 0.04f);
+        manos = new[] { manoI, manoD }; pies = new[] { pieI, pieD };
         modelo = cuerpo != null ? cuerpo.t.parent : null;
         while (modelo != null && modelo.parent != transform) modelo = modelo.parent;
         if (modelo != null) escalaModelo = modelo.localScale;
@@ -375,7 +377,8 @@ public partial class AnimacionGel : MonoBehaviour
         //   caer    -> abierta en diagonal hacia arriba, agitándose
         float tiempoReal = Time.time;
         float radioCabeza = cabeza != null ? MitadAncho(cabeza.t) : 0.24f;
-        foreach (var m in new[] { manoI, manoD })
+        ActualizarManoTomada(dt);                   // HU-43: de la mano con otro habitante
+        foreach (var m in manos)
         {
             if (m == null) continue;
             float f = fase + (m.lado > 0 ? 0f : Mathf.PI);
@@ -424,13 +427,14 @@ public partial class AnimacionGel : MonoBehaviour
                 if (dirEmote.sqrMagnitude > 0.0001f)
                     objetivo = Quaternion.Slerp(objetivo, Quaternion.FromToRotation(eje, dirEmote.normalized), pe);
             }
+            AplicarManoTomada(m, ref off, ref objetivo);   // HU-43
             m.giroActual = Quaternion.Slerp(m.giroActual, objetivo, 1f - Mathf.Exp(-12f * dt));
 
             Mover(m, off, m.giroActual, aplastar, dt);
         }
 
         // ---------- Pies ----------
-        foreach (var p in new[] { pieI, pieD })
+        foreach (var p in pies)
         {
             if (p == null) continue;
             float f = fase + (p.lado > 0 ? Mathf.PI : 0f);
@@ -567,6 +571,7 @@ public partial class AnimacionGel : MonoBehaviour
         bool mostrarZzz = sueno > 0.6f && !mostrarExcl && !primeraPersona;
         Actualizar(burbujaZzz, mostrarZzz, dt, true);
         Actualizar(burbujaExcl, mostrarExcl, dt, false);
+        ActualizarDialogo(dt);                      // HU-42: burbuja con ícono al conversar
     }
 
     void Actualizar(Burbuja b, bool mostrar, float dt, bool flotar)

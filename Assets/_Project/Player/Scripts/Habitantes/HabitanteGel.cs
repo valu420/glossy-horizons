@@ -2,11 +2,12 @@
 // de Player_Gel sin controles, sin cámara, sin HUD y sin el anillo de luz (eso distingue al jugador).
 //   - Le da a AnimacionGel su "movimiento" (IMovimientoGel), así se anima igual que el jugador.
 //   - Máquina de estados (HU-39, CA4): Pasear, Detenido y Reaccionar (HU-40, ver HabitanteGel.Reacciones.cs).
-//     Quedan listos para las siguientes historias: UsarObjeto HU-41, Conversar HU-42, DeLaMano HU-43, Perseguir HU-44.
+//     Conversar (HU-42), DeLaMano (HU-43) y Perseguir (HU-44) están en HabitanteGel.Social.cs. UsarObjeto (HU-41) queda pendiente.
 //       Pasear   -> camina (a veces corre) con NavMeshAgent hasta un punto de interés, prefiriendo los caminos.
 //       Detenido -> se queda unos segundos mirando alrededor y vuelve a pasear.
 //       Reaccionar -> hace un emote en respuesta al jugador (saludar, bailar, enojarse, marearse...).
-//   - Rendimiento (HU-38, CA5): si está lejos de la cámara apaga su animación (sigue caminando).
+//   - Rendimiento (HU-38, CA5): si está lejos de la cámara (más de 40 m) o fuera de cámara apaga su animación
+//     (sigue caminando).
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -31,7 +32,8 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
     public float rapidezGiro = 2.5f;
 
     [Header("Rendimiento")]
-    public float distanciaAnimacion = 70f;                        // más lejos que esto no se anima
+    public float distanciaAnimacion = 40f;                        // más lejos que esto no se anima
+    const float DistanciaAnimacionMaxima = 40f;                   // tope (los prefabs guardados traían 70)
 
     // ---- IMovimientoGel
     public bool Activo => true;
@@ -47,11 +49,14 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
     AnimacionGel animacion;
     float miVelocidad, finEstado, siguienteGiro, siguienteRevision, tiempoSinAvanzar;
     float rumboBase, rumboObjetivo;
+    Renderer[] renderers;
 
     void Awake()
     {
         agente = GetComponent<NavMeshAgent>();
         animacion = GetComponent<AnimacionGel>();
+        renderers = GetComponentsInChildren<Renderer>();
+        distanciaAnimacion = Mathf.Min(distanciaAnimacion, DistanciaAnimacionMaxima);
         miVelocidad = Random.Range(velocidadCaminar.x, velocidadCaminar.y);
         siguienteRevision = Time.time + Random.Range(0f, 0.5f);
         IniciarReacciones();
@@ -76,16 +81,23 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
         float t = Time.time;
         RevisarAnimacion(t);
         ActualizarReacciones(t);          // HU-40
+        ActualizarSocial(t);              // HU-42, HU-43, HU-44 (HabitanteGel.Social.cs)
 
         switch (estado)
         {
             case EstadoHabitante.Pasear: ActualizarPaseo(t); break;
             case EstadoHabitante.Detenido: ActualizarDetenido(t); break;
             case EstadoHabitante.Reaccionar: ActualizarReaccion(t); break;
-            default: ActualizarDetenido(t); break;     // estados de las próximas HU: por ahora, quieto
+            case EstadoHabitante.Conversar:
+            case EstadoHabitante.DeLaMano:
+            case EstadoHabitante.Perseguir:
+                if (actividad == null) Detener(Random.Range(pausa.x, pausa.y));   // la actividad ya terminó
+                break;
+            default: ActualizarDetenido(t); break;     // UsarObjeto (HU-41): por ahora, quieto
         }
 
-        VelocidadHorizontal = agente.enabled ? new Vector3(agente.velocity.x, 0f, agente.velocity.z) : Vector3.zero;
+        if (velocidadManualFrame == Time.frameCount) VelocidadHorizontal = velocidadManual;   // lo mueve su compañero (HU-43)
+        else VelocidadHorizontal = agente.enabled ? new Vector3(agente.velocity.x, 0f, agente.velocity.z) : Vector3.zero;
     }
 
     // ------------------------------------------------------------------ estados
@@ -149,6 +161,12 @@ public partial class HabitanteGel : MonoBehaviour, IMovimientoGel
         var cam = Camera.main;
         if (animacion == null || cam == null) return;
         bool cerca = (cam.transform.position - transform.position).sqrMagnitude < distanciaAnimacion * distanciaAnimacion;
-        if (animacion.enabled != cerca) animacion.enabled = cerca;
+        // tampoco se anima si ninguna de sus piezas está en cámara (detrás del jugador, tapado por un edificio...)
+        bool visible = false;
+        if (cerca)
+            foreach (var r in renderers)
+                if (r != null && r.isVisible) { visible = true; break; }
+        bool animar = cerca && visible;
+        if (animacion.enabled != animar) animacion.enabled = animar;
     }
 }

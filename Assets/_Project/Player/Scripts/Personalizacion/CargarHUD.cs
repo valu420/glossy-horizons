@@ -11,6 +11,9 @@ public class CargarHUD : MonoBehaviour
 
     void Start()
     {
+        // Música de fondo (sigue sonando entre escenas); antes del HUD para que su ventana la encuentre
+        ReproductorMusica.Crear();
+
         if (prefabHUD != null && FindAnyObjectByType<PanelColoresHUD>() == null)
             Instantiate(prefabHUD).name = prefabHUD.name;
 

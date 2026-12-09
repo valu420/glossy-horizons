@@ -19,7 +19,7 @@
 //   E o rueda arriba / RB            -> acercar
 //   Q o rueda abajo  / LB            -> alejar
 //   R / Y (Triangle)                 -> marcos
-// Tomar foto lo hace DisparoCamara (HU-46) y el zoom ZoomCamara (HU-47), en el mismo objeto.
+// Tomar foto lo hace DisparoCamara (HU-46), el zoom ZoomCamara (HU-47) y los marcos MarcosCamara (HU-48), en el mismo objeto.
 // Las funciones de los botones llegan en sus propias historias (foto HU-46, zoom HU-47, marcos HU-48):
 // se conectan a los eventos TomarFoto, Acercar, Alejar y AbrirMarcos. Mientras nadie los use, el botón
 // responde (se hunde, la camarita presiona su botón) y avisa que esa función llega pronto.
@@ -59,6 +59,8 @@ public class ModoCamaraHUD : MonoBehaviour
     public CamaraEnManos EnManos => enManos;
     public AnimacionGel AnimJugador => animJugador;
     public CamaraJugador CamaraJugador => camaraJugador;
+    /// <summary>true si lo último que se usó fue el mando (para mostrar la ayuda de botones correcta).</summary>
+    public bool UsandoMando => usandoMando;
     /// <summary>true mientras se mantiene la tecla / botón del mando de acercar (HU-47: zoom continuo).</summary>
     public bool AcercarMantenido => Activo && acercar.IsPressed();
     public bool AlejarMantenido => Activo && alejar.IsPressed();
@@ -195,7 +197,17 @@ public class ModoCamaraHUD : MonoBehaviour
     public void AlternarBloqueoMouse()
     {
         if (camaraJugador == null) return;
-        camaraJugador.ApuntarConMouse = !camaraJugador.ApuntarConMouse;
+        // Con el panel de marcos abierto el cursor está suelto a la fuerza (para las tarjetas): Shift lo cierra
+        // y fija el mouse, en vez de cambiar un modo que no se vería.
+        var panelMarcos = GetComponent<MarcosCamara>();
+        if (panelMarcos != null && panelMarcos.PanelAbierto)
+        {
+            panelMarcos.CerrarPanel();
+            camaraJugador.ApuntarConMouse = true;
+        }
+        else camaraJugador.ApuntarConMouse = !camaraJugador.ApuntarConMouse;
+        // el botón que se pulsó con el mouse (Acercar, Marcos...) suelta el foco: así Espacio / Enter no lo vuelven a pulsar
+        if (UnityEngine.EventSystems.EventSystem.current != null) UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
         MostrarAviso(camaraJugador.ApuntarConMouse
             ? "Mouse fijo: muévelo para encuadrar"
             : "Mouse libre: clic derecho para encuadrar");
@@ -225,7 +237,12 @@ public class ModoCamaraHUD : MonoBehaviour
         if (alternar.WasPressedThisFrame()) Alternar();
         else if (Activo)
         {
-            if (salir.WasPressedThisFrame()) Cerrar();
+            if (salir.WasPressedThisFrame())
+            {
+                // HU-48: si el panel de marcos está abierto, Esc / X / B lo cierran primero
+                var marcos = GetComponent<MarcosCamara>();
+                if (marcos != null && marcos.PanelAbierto) marcos.CerrarPanel(); else Cerrar();
+            }
             else if (bloqueoMouse.WasPressedThisFrame()) AlternarBloqueoMouse();
             else if (foto.WasPressedThisFrame()) PulsarFoto();
             else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked

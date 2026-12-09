@@ -10,6 +10,8 @@
 //   │                  debajo de "Glossy Cam": barra de zoom W ━━●── T (HU-47)
 //   ├ PanelBotones     panel de vidrio a la derecha: Tomar foto (orbe lima) · Acercar · Alejar · Marcos
 //   ├ BarraInferior    fecha naranja (abajo a la izquierda) y ayuda de controles (abajo al centro)
+//   ├ Marco            HU-48: marco elegido encima de la vista (a pantalla completa, debajo de todo)
+//   ├ PanelMarcos      HU-48: panel de vidrio abajo con las miniaturas de los marcos
 //   ├ PreviaFotos      HU-46: montón de fotos recién tomadas (tarjetas con marco perla) + "¡Foto guardada!"
 //   ├ AvisoCentro      mensajes cortos
 //   └ Destello         HU-46: blanco del flash al tomar una foto
@@ -22,7 +24,7 @@ using UnityEngine.UI;
 public static partial class CrearHUDJugador
 {
     /// <summary>Súbelo cada vez que cambie la interfaz de cámara: el HUD se rearma solo al abrir Unity.</summary>
-    public const int VersionUICamara = 4;   // 2: HU-46 destello y tarjeta · 3: marco perla, montón de fotos y sonido · 4: HU-47 zoom
+    public const int VersionUICamara = 5;   // 2: HU-46 destello y tarjeta · 3: marco perla, montón de fotos y sonido · 4: HU-47 zoom · 5: HU-48 marcos
 
     static readonly Color NaranjaFecha = new Color(1f, 0.58f, 0.12f);
 
@@ -233,12 +235,144 @@ public static partial class CrearHUDJugador
         disparo.texto = textoGuardada;
         disparo.sonidoDisparo = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Player/Audio/Camara/Obturador.wav");
 
+        CrearPanelMarcos(hud, raiz.transform, fuente, spPanel, spPildora, C("FotoMarco", 32f), C("FotoMascara", 20f), aviso.transform);
+
         var destello = Img("Destello", raiz.transform, null, new Color(1f, 1f, 1f, 0f));
         Estirar(destello.rectTransform, 0f); destello.raycastTarget = false;
         disparo.destello = destello;
 
         orbe.GetComponent<BotonOrbeVista>().ventana = raiz;
         raiz.SetActive(false);   // empieza oculta
+    }
+
+    // ---------- HU-48: marcos fotográficos ----------
+    const string CarpetaMarcos = "Assets/_Project/Player/UI/Marcos/";
+    static readonly string[,] Marcos =
+    {
+        { "Sin marco", "" },
+        { "Vidrio Aero", "T_Marco_Vidrio" },
+        { "Burbujas", "T_Marco_Burbujas" },
+        { "Aurora", "T_Marco_Aurora" },
+        { "Primavera", "T_Marco_Primavera" },
+        { "Vector Y2K", "T_Marco_Vector" },
+        { "Dark Aero", "T_Marco_DarkAero" },
+        { "Frutiger Evil", "T_Marco_Evil" },
+    };
+
+    static Texture2D CargarMarco(string archivo)
+    {
+        string ruta = CarpetaMarcos + archivo + ".png";
+        var imp = AssetImporter.GetAtPath(ruta) as TextureImporter;
+        if (imp == null) { AssetDatabase.ImportAsset(ruta, ImportAssetOptions.ForceSynchronousImport); imp = AssetImporter.GetAtPath(ruta) as TextureImporter; }
+        if (imp == null) { Debug.LogWarning("[Cámara] Falta el marco " + ruta + " (python ArteFuente/UI/marcos_camara.py)"); return null; }
+        if (imp.textureType != TextureImporterType.Default || imp.mipmapEnabled || !imp.alphaIsTransparency
+            || imp.maxTextureSize != 2048 || imp.npotScale != TextureImporterNPOTScale.None || imp.wrapMode != TextureWrapMode.Clamp)
+        {
+            imp.textureType = TextureImporterType.Default;
+            imp.sRGBTexture = true;
+            imp.alphaIsTransparency = true;
+            imp.mipmapEnabled = false;
+            imp.npotScale = TextureImporterNPOTScale.None;
+            imp.wrapMode = TextureWrapMode.Clamp;
+            imp.filterMode = FilterMode.Bilinear;
+            imp.maxTextureSize = 2048;
+            imp.textureCompression = TextureImporterCompression.CompressedHQ;
+            imp.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(ruta);
+    }
+
+    static void CrearPanelMarcos(Transform hud, Transform raiz, Font fuente, Sprite spPanel, Sprite spPildora, Sprite spMarcoFoto,
+                                 Sprite spMascara, Transform aviso)
+    {
+        var control = hud.gameObject.AddComponent<MarcosCamara>();
+        int n = Marcos.GetLength(0);
+        control.marcos = new Texture2D[n];
+        control.nombres = new string[n];
+        for (int i = 0; i < n; i++)
+        {
+            control.nombres[i] = Marcos[i, 0];
+            control.marcos[i] = string.IsNullOrEmpty(Marcos[i, 1]) ? null : CargarMarco(Marcos[i, 1]);
+        }
+        var muestra = CargarMarco("T_Marco_Muestra");
+
+        // marco encima de la vista, debajo de toda la interfaz
+        var sup = new GameObject("Marco", typeof(RectTransform), typeof(RawImage));
+        sup.transform.SetParent(raiz, false);
+        sup.transform.SetSiblingIndex(0);
+        Estirar((RectTransform)sup.transform, 0f);
+        control.superposicion = sup.GetComponent<RawImage>();
+        control.superposicion.raycastTarget = false;
+        control.superposicion.color = new Color(1f, 1f, 1f, 0f);
+
+        // panel de vidrio abajo
+        const float Tarjeta = 150f, AltoMini = 84f;
+        float anchoPanel = n * (Tarjeta + 10f) + 70f;
+        var panel = Img("PanelMarcos", raiz, spPanel, Color.white); RebanadoCam(panel);
+        var rp = panel.rectTransform;
+        rp.anchorMin = rp.anchorMax = new Vector2(0.5f, 0f); rp.pivot = new Vector2(0.5f, 0f);
+        rp.anchoredPosition = new Vector2(-110f, 168f); rp.sizeDelta = new Vector2(anchoPanel, 250f);   // corrido a la izquierda: no tapa el panel de botones
+        panel.transform.SetSiblingIndex(aviso.GetSiblingIndex());
+        control.panel = rp;
+        control.grupoPanel = panel.gameObject.AddComponent<CanvasGroup>();
+
+        var titulo = Txt("Titulo", panel.transform, "Marco:  Sin marco", fuente, 26, Color.white, TextAnchor.MiddleLeft);
+        titulo.rectTransform.anchorMin = titulo.rectTransform.anchorMax = new Vector2(0f, 1f);
+        titulo.rectTransform.pivot = new Vector2(0f, 1f);
+        titulo.rectTransform.anchoredPosition = new Vector2(38f, -16f); titulo.rectTransform.sizeDelta = new Vector2(520f, 40f);
+        Resplandor(titulo, new Color(0.02f, 0.2f, 0.4f, 0.6f));
+        control.textoNombre = titulo;
+        var ayudaFondo = Img("Ayuda", panel.transform, spPildora, Color.white); RebanadoCam(ayudaFondo); ayudaFondo.raycastTarget = false;
+        ayudaFondo.rectTransform.anchorMin = ayudaFondo.rectTransform.anchorMax = new Vector2(1f, 1f);
+        ayudaFondo.rectTransform.pivot = new Vector2(1f, 1f);
+        ayudaFondo.rectTransform.anchoredPosition = new Vector2(-30f, -16f); ayudaFondo.rectTransform.sizeDelta = new Vector2(440f, 40f);
+        var ayuda = Txt("Texto", ayudaFondo.transform, "Clic o flechas  elegir      R  cerrar", fuente, 18, Color.white, TextAnchor.MiddleCenter);
+        Estirar(ayuda.rectTransform, 0f); Sombra(ayuda);
+        control.textoAyuda = ayuda;
+
+        control.opciones = new Button[n];
+        control.anillos = new RectTransform[n];
+        for (int i = 0; i < n; i++)
+        {
+            float x = -anchoPanel / 2f + 35f + (Tarjeta + 10f) * (i + 0.5f);
+            var raizT = Img("Marco_" + i, panel.transform, null, new Color(1f, 1f, 1f, 0f));
+            Colocar(raizT.rectTransform, new Vector2(0.5f, 0f), new Vector2(x, 112f), new Vector2(Tarjeta, AltoMini + 46f));
+            var b = raizT.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            control.opciones[i] = b;
+
+            var anillo = Img("Anillo", raizT.transform, spMarcoFoto, new Color(0.72f, 1f, 0.25f, 0f)); RebanadoCam(anillo); anillo.raycastTarget = false;
+            Colocar(anillo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -AltoMini / 2f + 4f), new Vector2(Tarjeta + 14f, AltoMini + 14f));
+            control.anillos[i] = anillo.rectTransform;
+            var marcoMini = Img("Mini", raizT.transform, spMarcoFoto, Color.white); RebanadoCam(marcoMini); marcoMini.raycastTarget = false;
+            Colocar(marcoMini.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -AltoMini / 2f + 4f), new Vector2(Tarjeta, AltoMini));
+            var ventana = Img("Ventana", marcoMini.transform, spMascara, Color.white); RebanadoCam(ventana); ventana.raycastTarget = false;
+            Estirar(ventana.rectTransform, 5f);
+            ventana.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var fondo = new GameObject("Muestra", typeof(RectTransform), typeof(RawImage));
+            fondo.transform.SetParent(ventana.transform, false);
+            Estirar((RectTransform)fondo.transform, 0f);
+            fondo.GetComponent<RawImage>().texture = muestra; fondo.GetComponent<RawImage>().raycastTarget = false;
+            if (control.marcos[i] != null)
+            {
+                var vista = new GameObject("Vista", typeof(RectTransform), typeof(RawImage));
+                vista.transform.SetParent(ventana.transform, false);
+                Estirar((RectTransform)vista.transform, 0f);
+                vista.GetComponent<RawImage>().texture = control.marcos[i]; vista.GetComponent<RawImage>().raycastTarget = false;
+            }
+            else
+            {
+                // "sin marco": una rayita diagonal sobre la muestra
+                var raya = Img("Raya", ventana.transform, null, new Color(1f, 0.35f, 0.4f, 0.9f)); raya.raycastTarget = false;
+                Colocar(raya.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(130f, 6f));
+                raya.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 30f);
+            }
+            var nombre = Txt("Nombre", raizT.transform, Marcos[i, 0], fuente, 19, Color.white, TextAnchor.MiddleCenter);
+            Colocar(nombre.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(Tarjeta + 10f, 30f));
+            Sombra(nombre);
+            nombre.resizeTextForBestFit = true; nombre.resizeTextMinSize = 13; nombre.resizeTextMaxSize = 19;
+        }
+        panel.gameObject.SetActive(false);
     }
 
     // Botón redondo de vidrio: zona de clic + brillo + Contenido (burbuja + ícono, se "hunde" al pulsarlo)

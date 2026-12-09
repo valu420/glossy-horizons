@@ -127,8 +127,10 @@ public class ZoomCamara : MonoBehaviour
         if (!estabaActivo) { estabaActivo = true; aumento = objetivo = Mathf.Clamp(1f, zoomMinimo, zoomMaximo); }
 
         // mantener presionado: el zoom avanza solo (CA1 / CA2 "progresivamente")
-        bool uiMas = mantenerAcercar != null && mantenerAcercar.Presionado;
-        bool uiMenos = mantenerAlejar != null && mantenerAlejar.Presionado;
+        // con el mouse fijo (shift lock) no hay puntero sobre los botones: si quedaron "presionados" se ignoran
+        bool punteroLibre = Cursor.lockState != CursorLockMode.Locked;
+        bool uiMas = punteroLibre && mantenerAcercar != null && mantenerAcercar.Presionado;
+        bool uiMenos = punteroLibre && mantenerAlejar != null && mantenerAlejar.Presionado;
         bool mas = modo.AcercarMantenido || uiMas;
         bool menos = modo.AlejarMantenido || uiMenos;
         int dir = mas && !menos ? 1 : menos && !mas ? -1 : 0;

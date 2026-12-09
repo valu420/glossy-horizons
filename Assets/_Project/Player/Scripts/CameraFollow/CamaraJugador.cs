@@ -75,6 +75,8 @@ public class CamaraJugador : MonoBehaviour
     /// Se conserva entre usos del modo cámara.
     /// </summary>
     public bool ApuntarConMouse { get; set; } = true;
+    /// <summary>HU-48: con el panel de marcos abierto el cursor queda libre (para hacer clic), aunque se apunte con el mouse.</summary>
+    public bool CursorLibre { get; set; }
 
     Camera cam;
     float inclinacion = 15f;
@@ -243,7 +245,7 @@ public class CamaraJugador : MonoBehaviour
                 // Apuntar estilo Roblox: el mouse mueve la vista directo (cursor bloqueado en el centro, sin clic).
                 // Manteniendo Alt el cursor queda libre para hacer clic en los botones de la cámara.
                 bool liberar = Keyboard.current != null && (Keyboard.current.leftAltKey.isPressed || Keyboard.current.rightAltKey.isPressed);
-                bloquear = pesoFoto > 0.6f && !liberar && Application.isFocused;
+                bloquear = pesoFoto > 0.6f && !liberar && !CursorLibre && Application.isFocused;
                 arrastrando = false;
             }
             else
@@ -256,7 +258,7 @@ public class CamaraJugador : MonoBehaviour
                 bloquear = arrastrando && Application.isFocused;
             }
             if (bloquear != (Cursor.lockState == CursorLockMode.Locked)) BloquearCursor(bloquear);
-            float lento = Mathf.Clamp(CampoVisionFoto / Mathf.Max(1f, fovExploracion), 0.2f, 1f);   // con zoom, más fino
+            float lento = Mathf.Clamp(Mathf.Sqrt(CampoVisionFoto / Mathf.Max(1f, fovExploracion)), 0.45f, 1f);   // con zoom, más fino (sin quedarse pegado)
             Vector2 giro = mirarMando.ReadValue<Vector2>() * sensibilidadMando * Time.unscaledDeltaTime;
             if (Cursor.lockState == CursorLockMode.Locked) giro += mirarMouse.ReadValue<Vector2>() * sensibilidadMouse;
             giro *= lento;

@@ -175,6 +175,7 @@ public class CamaraJugador : MonoBehaviour
                      ~0, QueryTriggerInteraction.Ignore))
         {
             if (choque.collider.transform.IsChildOf(transform)) continue;   // ignorar al propio jugador
+            if (choque.rigidbody != null && choque.rigidbody.isKinematic) continue;   // vehiculos moviles no empujan la camara
             d = Mathf.Min(d, choque.distance);
         }
         cam.transform.SetPositionAndRotation(pivote + haciaAtras * d, rotacion);

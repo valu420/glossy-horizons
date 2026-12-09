@@ -50,11 +50,14 @@ public partial class AnimacionGel
     /// <summary>Se avisa cada vez que empieza un emote (aunque sea el mismo otra vez). Lo usa SonidosGel.</summary>
     public event System.Action<int> EmoteEmpezado;
 
-    public bool HacerEmote(int indice)
+    public bool HacerEmote(int indice) => HacerEmote(indice, false);
+
+    /// <param name="forzar">true: aunque el control esté apagado (cinemáticas como la intro).</param>
+    public bool HacerEmote(int indice, bool forzar)
     {
         if (indice < 0 || indice >= NombresEmotes.Length) return false;
         if (EnCharco) return false;                                         // en charco solo se sale con G
-        if (ctrl == null || !ctrl.Activo || !ctrl.EnSuelo || ctrl.VelocidadHorizontal.magnitude > 0.15f) return false;
+        if (!forzar && (ctrl == null || !ctrl.Activo || !ctrl.EnSuelo || ctrl.VelocidadHorizontal.magnitude > 0.15f)) return false;
         EmoteEmpezado?.Invoke(indice);
         if (indice == 8) { EntrarCharco(); return true; }                   // Gelatina: se queda derretido
         emote = emoteMostrado = indice;

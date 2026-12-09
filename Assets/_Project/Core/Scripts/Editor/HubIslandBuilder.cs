@@ -34,7 +34,7 @@ namespace GlossyHorizons.Core.EditorTools
         static readonly List<Vector2> pathCircles = new List<Vector2>();
 
         // Acantilado y mar
-        const float SeaDrop = 6f;       // el mar queda 6 m bajo la superficie
+        const float SeaDrop = 3.5f;     // el mar queda 3.5 m bajo la superficie (igual que LookFrutiger.Mirador)
         const float CliffDepth = 11f;   // el acantilado llega 5 m bajo el mar
         const float CliffInset = 4.5f;  // cuánto se mete hacia dentro al bajar
         const float Step = 1.6f;

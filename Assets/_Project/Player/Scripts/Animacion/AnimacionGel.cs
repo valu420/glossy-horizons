@@ -64,6 +64,10 @@ public partial class AnimacionGel : MonoBehaviour
 
     public bool Durmiendo => sueno > 0.5f;
 
+    /// <summary>Cinemáticas (la intro): velocidad con la que camina sin el control, y no dejarlo dormirse.</summary>
+    [System.NonSerialized] public float velocidadExterna;
+    [System.NonSerialized] public bool sinSueno;
+
     class Pieza
     {
         public Transform t;
@@ -267,7 +271,7 @@ public partial class AnimacionGel : MonoBehaviour
 
         // ---------- Leer el movimiento ----------
         bool controlActivo = ctrl != null && ctrl.Activo;
-        float velocidad = controlActivo ? ctrl.VelocidadHorizontal.magnitude : 0f;
+        float velocidad = controlActivo ? ctrl.VelocidadHorizontal.magnitude : velocidadExterna;
         bool enSuelo = !controlActivo || ctrl.EnSuelo;
         bool saltoAhora = controlActivo && ctrl.SaltoEsteFrame;
         bool enAire = !enSuelo && tiempoEnAire > 0.05f;
@@ -295,7 +299,7 @@ public partial class AnimacionGel : MonoBehaviour
         float pe = pesoEmote;
 
         // ---------- Dormir y despertar ----------
-        bool activo = velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco || sosteniendoCamara;
+        bool activo = sinSueno || velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco || sosteniendoCamara;
         if (activo)
         {
             if (Durmiendo) Despertar();

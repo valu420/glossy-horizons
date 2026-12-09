@@ -121,12 +121,14 @@ public class MomentoFoto : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(transform.position - cam.transform.position, cam.transform.up);
         float pulso = listo ? 1f : 1f + 0.06f * Mathf.Sin(t * 5f);
         float tamBase = sr.sprite != null ? sr.sprite.bounds.size.x : 1f;
-        transform.localScale = Vector3.one * ((listo ? 0.55f : 0.8f) / Mathf.Max(0.01f, tamBase)) * (pulso + golpe * 0.5f * Mathf.Sin(golpe * 12f));
-
-        // se ve de lejos, pero no de muy lejos
+        // se ve de lejos, pero no de muy lejos; más allá de 25 m crece con la distancia (el koi del cielo de Dark Aero)
         float d = Vector3.Distance(cam.transform.position, puntoBase);
+        float lejania = Mathf.Max(1f, d / 25f);
+        transform.localScale = Vector3.one * ((listo ? 0.55f : 0.8f) / Mathf.Max(0.01f, tamBase)) * (pulso + golpe * 0.5f * Mathf.Sin(golpe * 12f)) * lejania;
+
         var c = sr.color; float lejos = entrada != null ? Mathf.Max(40f, entrada.distanciaFoto + 5f) : 40f;
-        c.a = Mathf.Clamp01((lejos - d) / 8f); sr.color = c;
+        c.a = IntroJuego.HerramientasBloqueadas ? 0f : Mathf.Clamp01((lejos - d) / 8f);   // sin cámara todavía no se ven
+        sr.color = c;
     }
 
     // ================================================================== consultas
@@ -134,6 +136,7 @@ public class MomentoFoto : MonoBehaviour
     public static MomentoFoto Cercano(Vector3 jugador)
     {
         MomentoFoto mejor = null; float dMejor = float.MaxValue;
+        if (IntroJuego.HerramientasBloqueadas) return null;
         foreach (var m in activos)
         {
             if (m == null || m.entrada == null || m.objetivo == null || m.Fotografiado) continue;

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_05_CineJuegos
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_05_CineJuegos
+  zona: DarkAero
+  tipo: info
+  titulo: "Cine, juegos y m\xFAsica"
+  imagen: {fileID: 2800000, guid: 82aa27f3c49cd6943b3add1e089eb2ad, type: 3}
+  descripcion: "Fuera del trabajo se asocia con pel\xEDculas como Cars (2006), Cars 2 (2011) y TRON: Legacy (2010); con juegos como Need for Speed: Carbon (2006), Split/Second (2010) o Audiosurf (2008); con la electr\xF3nica de deadmau5 y TheFatRat, y con temas de PC como \"Only Black\" de Windows 7 o SkeuoCord para Discord (2021)."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes de la pantalla Aeropedia de Dark Aero. Ac\xE9rcate y presiona E."
+  orden: 5
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

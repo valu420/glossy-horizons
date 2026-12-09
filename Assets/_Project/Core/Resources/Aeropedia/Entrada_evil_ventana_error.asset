@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_evil_ventana_error
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: evil_ventana_error
+  zona: Evil
+  tipo: info
+  titulo: La ventana de error
+  imagen: {fileID: 2800000, guid: b7991e0ef1d03d8418d559d7f1b9f229, type: 3}
+  descripcion: "El cuadro de error con su bot\xF3n de aceptar era parte del d\xEDa a d\xEDa con las computadoras de la \xE9poca. En Frutiger Evil los errores ya no avisan de un problema: son el paisaje."
+  colores: 
+  datoCurioso: 
+  pista: Atrapa una ventana emergente de este tipo en las oficinas de Frutiger Evil.
+  orden: 11
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

@@ -40,14 +40,44 @@ namespace GlossyHorizons.Evil
             Cerrar();
         }
 
+        bool cerrada;
+
         void Cerrar()
         {
-            if (esTrampa && prefabTrampa != null)
+            if (cerrada) return;
+            cerrada = true;
+            bool multiplica = esTrampa && prefabTrampa != null;
+            if (multiplica)
+            {
                 for (int i = 0; i < copiasTrampa; i++)
                     Instantiate(prefabTrampa, origen + Random.insideUnitSphere * 4f + Vector3.up, Quaternion.identity, transform.parent);
+                SonidosEvil.Trampa();
+            }
             else
+            {
                 LimpiezaSistema.VentanaCerrada();
+                if (!LimpiezaSistema.Completo) SonidosEvil.Obtener();   // la ultima suena con la fanfarria
+            }
+            Registrar();
             Destroy(gameObject);
+        }
+
+        // Aeropedia: la primera ventana de cada tipo queda registrada con su imagen (zona Frutiger Evil)
+        void Registrar()
+        {
+            string tipo = Tipo(name);
+            if (tipo == null) return;
+            var r = GetComponentInChildren<Renderer>();
+            Texture img = r != null && r.sharedMaterial != null
+                ? (r.sharedMaterial.HasProperty("_BaseMap") ? r.sharedMaterial.GetTexture("_BaseMap") : r.sharedMaterial.mainTexture) : null;
+            CatalogoAeropedia.RegistrarEvil("evil_ventana_" + tipo, "Ventana emergente", "Una de las ventanas emergentes que llenan las oficinas de Frutiger Evil.", img);
+        }
+
+        static string Tipo(string nombre)
+        {
+            nombre = nombre.ToLowerInvariant();
+            foreach (var t in new[] { "premio", "error", "virus", "trampa" }) if (nombre.Contains(t)) return t;
+            return null;
         }
     }
 }

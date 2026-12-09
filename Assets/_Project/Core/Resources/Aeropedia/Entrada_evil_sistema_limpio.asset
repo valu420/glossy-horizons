@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_evil_sistema_limpio
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: evil_sistema_limpio
+  zona: Evil
+  tipo: info
+  titulo: Sistema limpio
+  imagen: {fileID: 2800000, guid: 51ac25896c49f774c850d67b62785cec, type: 3}
+  descripcion: "Cerraste todas las ventanas emergentes de las oficinas de Frutiger Evil sin dejarte enga\xF1ar por los premios falsos. La luz roja no cambia, pero el sistema por fin qued\xF3 en silencio. Ganaste la recompensa \"Antivirus humano\"."
+  colores: 
+  datoCurioso: 
+  pista: Cierra todas las ventanas emergentes de Frutiger Evil.
+  orden: 20
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

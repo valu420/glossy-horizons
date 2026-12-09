@@ -29,9 +29,10 @@ public class IntroJuego : MonoBehaviour
     public const string ClaveEditor = "GH_IntroAlDarPlay";
     const string EscenaHub = "Hub";
     static bool vistaEstaSesion;
+    static bool tutorialPendiente;          // se cruzó un portal antes de la bienvenida: al volver al Hub sigue el tutorial
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Limpiar() { HerramientasBloqueadas = false; instancia = null; vistaEstaSesion = false; }
+    static void Limpiar() { HerramientasBloqueadas = false; instancia = null; vistaEstaSesion = false; tutorialPendiente = false; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AlEmpezar()
@@ -45,7 +46,9 @@ public class IntroJuego : MonoBehaviour
 
     static void Revisar(Scene escena)
     {
-        if (escena.name != EscenaHub || vistaEstaSesion || instancia != null) return;
+        if (escena.name != EscenaHub || instancia != null) return;
+        if (tutorialPendiente) { new GameObject("IntroJuego").AddComponent<IntroJuego>(); return; }
+        if (vistaEstaSesion) return;
 #if UNITY_EDITOR
         bool mostrar = UnityEditor.EditorPrefs.GetBool(ClaveEditor, true);
 #else
@@ -134,6 +137,8 @@ public class IntroJuego : MonoBehaviour
     // ------------------------------------------------------------------ arranque
     void Start()
     {
+        bool reanudar = tutorialPendiente;
+        tutorialPendiente = false;
         instancia = this;
         jugador = FindAnyObjectByType<ControladorJugador>();
         cam = Camera.main;
@@ -169,6 +174,7 @@ public class IntroJuego : MonoBehaviour
         if (bot != null) centroLobby.y = bot.transform.position.y;
 
         CrearInterfaz();
+        if (reanudar) { EmpezarTutorial(); return; }   // vuelve de un portal: directo a "Ve al lobby…", sin el vuelo
         CrearGlobo();
         CrearCielo();
         Bloquear(true);
@@ -180,7 +186,12 @@ public class IntroJuego : MonoBehaviour
 
     void OnDestroy()
     {
-        if (instancia == this) instancia = null;
+        if (instancia == this)
+        {
+            instancia = null;
+            // se cambió de escena (un portal) sin haber llegado a la recepción: el tutorial queda pendiente
+            if (estado == Estado.Tutorial && HerramientasBloqueadas) tutorialPendiente = true;
+        }
         if (animJugador != null) { animJugador.sinSueno = false; animJugador.velocidadExterna = 0f; }
         if (bot != null) bot.segundosParaDormir = dormirBot;
         MostrarJugador(true);
@@ -1591,7 +1602,10 @@ public class IntroJuego : MonoBehaviour
     }
 
     /// <summary>Flecha lima que apunta hacia abajo, con borde blanco.</summary>
-    Sprite Flecha(int tam)
+    Sprite Flecha(int tam) { var s = CrearFlecha(tam); creados.Add(s); return s; }
+
+    /// <summary>La flecha del tutorial (también la usa <see cref="FlechaGuia"/>). Quien la crea destruye su textura.</summary>
+    public static Sprite CrearFlecha(int tam)
     {
         var tex = new Texture2D(tam, tam, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         var px = new Color[tam * tam];
@@ -1608,9 +1622,7 @@ public class IntroJuego : MonoBehaviour
                 px[y * tam + x] = col;
             }
         tex.SetPixels(px); tex.Apply();
-        var s = Sprite.Create(tex, new Rect(0, 0, tam, tam), new Vector2(0.5f, 0f), 100f);
-        creados.Add(s);
-        return s;
+        return Sprite.Create(tex, new Rect(0, 0, tam, tam), new Vector2(0.5f, 0f), 100f);
     }
 
     static float Lado(Vector2 p, Vector2 a, Vector2 b)

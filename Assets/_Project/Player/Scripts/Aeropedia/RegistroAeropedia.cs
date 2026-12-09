@@ -280,6 +280,7 @@ public static class RegistroAeropedia
     public static bool Registrar(string id, string zona, string titulo, string descripcion, Texture imagen, string tipo = "info", bool fondoCielo = false)
     {
         if (string.IsNullOrEmpty(id) || Tiene(id)) return false;
+        if (IntroJuego.HerramientasBloqueadas) return false;   // sin cámara ni Aeropedia (antes de la bienvenida) no se guarda nada
         var r = new Registro
         {
             id = id, zona = string.IsNullOrEmpty(zona) ? ZonaActual : zona, titulo = titulo, descripcion = descripcion,

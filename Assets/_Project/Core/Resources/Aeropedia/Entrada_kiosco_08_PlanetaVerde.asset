@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_08_PlanetaVerde
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_08_PlanetaVerde
+  zona: DarkAero
+  tipo: info
+  titulo: El planeta digital
+  imagen: {fileID: 2800000, guid: fbdc5b11845fa6945964b963f2258d85, type: 3}
+  descripcion: "Un globo terr\xE1queo de vidrio verde brilla sobre un piso de hex\xE1gonos, rodeado de cintas de luz. Es la cara tecnol\xF3gica del Dark Aero: el planeta ya no es de pasto y agua como en el Frutiger Aero, sino una red de luz. Im\xE1genes as\xED abr\xEDan presentaciones, programas y videos de tecnolog\xEDa de la \xE9poca."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes de la pantalla Aeropedia de Dark Aero. Ac\xE9rcate y presiona E."
+  orden: 8
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

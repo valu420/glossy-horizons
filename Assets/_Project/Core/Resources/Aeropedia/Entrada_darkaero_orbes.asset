@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_darkaero_orbes
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: darkaero_orbes
+  zona: DarkAero
+  tipo: info
+  titulo: La ciudad encendida
+  imagen: {fileID: 2800000, guid: 9a87d14b6ba6b014bb372214c5eaa23b, type: 3}
+  descripcion: Encontraste los 10 orbes verdes de Dark Aero, en la calle y en lo alto de las torres. Ganaste la recompensa "Luces de la ciudad".
+  colores: 
+  datoCurioso: 
+  pista: Encuentra los 10 orbes verdes de Dark Aero.
+  orden: 30
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_04_Marcas
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_04_Marcas
+  zona: DarkAero
+  tipo: info
+  titulo: Marcas y productos
+  imagen: {fileID: 2800000, guid: e9e0cafd57d1fe74ea669a64d270fec8, type: 3}
+  descripcion: "Las wikis de la comunidad la ven en Windows Longhorn (la beta de Vista) y en el fondo por defecto de Windows 10 (2015), en los fondos de los tel\xE9fonos Sony Xperia (2011-2014), en el Coverflow de iOS, en la Nintendo 3DS negra, en los primeros tel\xE9fonos Droid de Android y en la publicidad de los chicles 5 Gum."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes de la pantalla Aeropedia de Dark Aero. Ac\xE9rcate y presiona E."
+  orden: 4
+  versionTexto: 1
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

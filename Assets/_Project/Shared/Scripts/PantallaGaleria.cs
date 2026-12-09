@@ -22,6 +22,17 @@ public class PantallaGaleria : MonoBehaviour
     [Header("Interacción")]
     public float distanciaAviso = 3.5f;
     public float duracionVuelo = 0.6f;
+    public bool avisoDelante;                                // el aviso "E  Ver" va al costado de la pantalla, afuera y más grande (si arriba lo tapa algo)
+    public bool mostrarFicha;                                // al ver: la pantalla a la izquierda y a la derecha la ficha de vidrio con
+                                                             // el título y el texto de su entrada de la Aeropedia (prefijo + imagen)
+
+    [Header("Aeropedia")]
+    public string zona = "";                                 // zona de los registros (vacío = Glossy Hub)
+    public string prefijoRegistro = "kiosco_";               // id del registro = prefijo + nombre de la imagen
+
+    [Header("Color (el mismo visor del Hub en otra zona)")]
+    public Color tinte = new Color(0.55f, 0.9f, 1f);         // esferas ‹ › y la de la E (aqua en el Hub)
+    public Color contorno = new Color(0.07f, 0.25f, 0.53f);  // contorno de los textos (azul marino en el Hub)
 
     [Header("Estilo (sprites del HUD)")]
     public Sprite orbe;          // esfera de vidrio (se tiñe de aqua)
@@ -30,6 +41,9 @@ public class PantallaGaleria : MonoBehaviour
 
     enum Estado { Libre, Entrando, Viendo, Saliendo }
     Estado estado = Estado.Libre;
+    /// <summary>Hay una pantalla abierta (los letreros de las zonas se esconden para no tapar el visor).</summary>
+    public static bool AlgunaAbierta => abierta != null;
+    static PantallaGaleria abierta;
 
     int indice;
     float reloj, fundido = 1f, fundidoObjetivo = 1f, vuelo, avisoAlfa;
@@ -45,7 +59,7 @@ public class PantallaGaleria : MonoBehaviour
 
     CanvasGroup grupoVisor, grupoAviso;
     Transform aviso;             // "E  Ver" flotando sobre el kiosco
-    Text contador;
+    Text contador, fichaTitulo, fichaTexto;
     Font fuente;
 
     static readonly Color Aqua = new Color(0.55f, 0.9f, 1f);
@@ -83,9 +97,15 @@ public class PantallaGaleria : MonoBehaviour
             lienzo.SetPropertyBlock(bloque);
         }
         if (contador != null) contador.text = $"{indice + 1} / {imagenes.Length}";
+        if (fichaTitulo != null)
+        {
+            var e = tex != null ? RegistroAeropedia.Entrada((string.IsNullOrEmpty(prefijoRegistro) ? "kiosco_" : prefijoRegistro) + tex.name) : null;
+            fichaTitulo.text = e != null ? e.titulo.ToUpperInvariant() : "";
+            fichaTexto.text = e != null ? e.descripcion : "";
+        }
         reloj = 0f;
         // Aeropedia (HU-50): la imagen que el jugador mira de cerca queda registrada
-        if (estado == Estado.Entrando || estado == Estado.Viendo) CatalogoAeropedia.RegistrarImagenKiosco(tex);
+        if (estado == Estado.Entrando || estado == Estado.Viendo) CatalogoAeropedia.RegistrarImagenKiosco(tex, zona, prefijoRegistro);
     }
 
     public void Cambiar(int paso)
@@ -161,7 +181,12 @@ public class PantallaGaleria : MonoBehaviour
         aviso.gameObject.SetActive(avisoAlfa > 0.001f);
         var c = Camera.main;
         if (c == null || avisoAlfa <= 0.001f) return;
-        aviso.position = transform.position + Vector3.up * (tamanoPantalla.y * 0.5f + 0.45f) + Vector3.up * 0.04f * Mathf.Sin(Time.time * 2.2f);
+        var flota = Vector3.up * 0.04f * Mathf.Sin(Time.time * 2.2f);
+        // al costado: afuera del marco, a la derecha de la pantalla vista de frente y un poco hacia el jugador
+        aviso.position = avisoDelante
+            ? transform.position + transform.right * (tamanoPantalla.x * 0.5f + 0.75f) - transform.forward * 0.5f - Vector3.up * (tamanoPantalla.y * 0.15f) + flota
+            : transform.position + Vector3.up * (tamanoPantalla.y * 0.5f + 0.45f) + flota;
+        aviso.localScale = Vector3.one * (avisoDelante ? 0.0045f : 0.0032f) / Mathf.Max(1e-4f, transform.lossyScale.x);
         aviso.rotation = Quaternion.LookRotation(aviso.position - c.transform.position, Vector3.up);
     }
 
@@ -184,6 +209,14 @@ public class PantallaGaleria : MonoBehaviour
         float d = Mathf.Max(tamanoPantalla.y * 0.5f / tanV, tamanoPantalla.x * 0.5f / (tanV * cam.aspect)) / 0.8f;
         var frente = -transform.forward;
         vistaPos = transform.position + frente * Mathf.Max(d, 0.25f);
+        if (mostrarFicha)
+        {
+            // la pantalla entera (con su marco) en la mitad izquierda: hasta el 72 % del alto y el 44 % del ancho
+            d = Mathf.Max(tamanoPantalla.y / (2f * tanV * 0.72f), tamanoPantalla.x / (2f * tanV * cam.aspect * 0.44f), 0.25f);
+            // su centro queda en el 27 % del ancho: la cámara se corre a la derecha
+            float lado = 0.46f * d * tanV * cam.aspect;
+            vistaPos = transform.position + frente * d + transform.right * lado;
+        }
         vistaRot = Quaternion.LookRotation(transform.forward, transform.up);
 
         if (jugador != null) jugador.enabled = false;
@@ -194,8 +227,11 @@ public class PantallaGaleria : MonoBehaviour
         if (hudJugador != null) hudJugador.enabled = false;
         grupoVisor.blocksRaycasts = true;
         estado = Estado.Entrando; vuelo = 0f;
-        if (imagenes != null && imagenes.Length > 0) CatalogoAeropedia.RegistrarImagenKiosco(imagenes[indice]);   // Aeropedia (HU-50)
+        abierta = this;
+        if (imagenes != null && imagenes.Length > 0) CatalogoAeropedia.RegistrarImagenKiosco(imagenes[indice], zona, prefijoRegistro);   // Aeropedia (HU-50)
     }
+
+    void OnDisable() { if (abierta == this) abierta = null; }
 
     public void Salir()
     {
@@ -207,6 +243,7 @@ public class PantallaGaleria : MonoBehaviour
     void Terminar()
     {
         estado = Estado.Libre;
+        if (abierta == this) abierta = null;
         if (jugador != null) jugador.enabled = true;
         if (camaraJugador != null) camaraJugador.enabled = true;
         if (hudJugador != null) hudJugador.enabled = true;
@@ -231,18 +268,67 @@ public class PantallaGaleria : MonoBehaviour
         grupoVisor.alpha = 0f; grupoVisor.blocksRaycasts = false;
 
 
-        var izq = Orbe("Anterior", raiz.transform, new Vector2(0f, 0.5f), new Vector2(110f, 0f), 120f, "‹", 86);
-        var der = Orbe("Siguiente", raiz.transform, new Vector2(1f, 0.5f), new Vector2(-110f, 0f), 120f, "›", 86);
+        if (mostrarFicha) CrearFicha(raiz.transform);
+
+        // con ficha: ‹ › a los lados de la imagen (que ocupa del 5 % al 49 % del ancho) y el contador debajo de ella;
+        // sin ficha: ‹ › a los lados de la pantalla y el contador abajo (como en el Hub)
+        var izq = mostrarFicha ? Orbe("Anterior", raiz.transform, new Vector2(0.035f, 0.5f), Vector2.zero, 100f, "‹", 72)
+                               : Orbe("Anterior", raiz.transform, new Vector2(0f, 0.5f), new Vector2(110f, 0f), 120f, "‹", 86);
+        var der = mostrarFicha ? Orbe("Siguiente", raiz.transform, new Vector2(0.513f, 0.5f), Vector2.zero, 100f, "›", 72)
+                               : Orbe("Siguiente", raiz.transform, new Vector2(1f, 0.5f), new Vector2(-110f, 0f), 120f, "›", 86);
         Boton(izq.gameObject).onClick.AddListener(() => Cambiar(-1));
         Boton(der.gameObject).onClick.AddListener(() => Cambiar(1));
 
         contador = Txt("Contador", raiz.transform, "", 42, Color.white, TextAnchor.MiddleCenter);
-        Colocar(contador.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(300f, 70f));
+        if (mostrarFicha) Colocar(contador.rectTransform, new Vector2(0.27f, 0.08f), Vector2.zero, new Vector2(300f, 70f));
+        else Colocar(contador.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(300f, 70f));
         Contorno(contador);
 
         var cerrarImg = Img("Cerrar", raiz.transform, cerrar, Color.white);
         Colocar(cerrarImg.rectTransform, new Vector2(1f, 1f), new Vector2(-110f, -70f), new Vector2(144f, 66f));
         Boton(cerrarImg.gameObject).onClick.AddListener(Salir);
+    }
+
+    // ficha de vidrio a la derecha (del color de la zona) con el título y el texto de la imagen
+    void CrearFicha(Transform raiz)
+    {
+        var redondo = SpriteRedondo();
+        var borde = Img("Ficha", raiz, redondo, new Color(Mathf.Lerp(tinte.r, 1f, 0.15f), Mathf.Lerp(tinte.g, 1f, 0.15f), Mathf.Lerp(tinte.b, 1f, 0.15f), 0.95f));
+        borde.type = Image.Type.Sliced; borde.preserveAspect = false; borde.raycastTarget = false;
+        var rb = borde.rectTransform; rb.anchorMin = new Vector2(0.545f, 0.17f); rb.anchorMax = new Vector2(0.945f, 0.86f); rb.offsetMin = rb.offsetMax = Vector2.zero;
+        var vidrio = Img("Vidrio", borde.transform, redondo, new Color(contorno.r * 0.55f, contorno.g * 0.55f, contorno.b * 0.55f, 0.94f));
+        vidrio.type = Image.Type.Sliced; vidrio.preserveAspect = false; vidrio.raycastTarget = false;
+        var rv = vidrio.rectTransform; rv.anchorMin = Vector2.zero; rv.anchorMax = Vector2.one; rv.offsetMin = new Vector2(4f, 4f); rv.offsetMax = new Vector2(-4f, -4f);
+
+        fichaTitulo = Txt("Titulo", vidrio.transform, "", 44, Color.Lerp(tinte, Color.white, 0.25f), TextAnchor.UpperLeft);
+        fichaTitulo.horizontalOverflow = HorizontalWrapMode.Wrap;
+        var rt = fichaTitulo.rectTransform; rt.anchorMin = new Vector2(0f, 0.76f); rt.anchorMax = Vector2.one; rt.offsetMin = new Vector2(40f, 0f); rt.offsetMax = new Vector2(-40f, -32f);
+        var linea = Img("Linea", vidrio.transform, null, new Color(tinte.r, tinte.g, tinte.b, 0.5f)); linea.raycastTarget = false;
+        var rl = linea.rectTransform; rl.anchorMin = new Vector2(0f, 0.75f); rl.anchorMax = new Vector2(1f, 0.75f); rl.offsetMin = new Vector2(40f, -1f); rl.offsetMax = new Vector2(-40f, 1f);
+        fichaTexto = Txt("Texto", vidrio.transform, "", 30, new Color(0.96f, 0.96f, 0.96f), TextAnchor.UpperLeft);
+        fichaTexto.fontStyle = FontStyle.Normal; fichaTexto.horizontalOverflow = HorizontalWrapMode.Wrap; fichaTexto.verticalOverflow = VerticalWrapMode.Truncate;
+        fichaTexto.resizeTextForBestFit = true; fichaTexto.resizeTextMinSize = 18; fichaTexto.resizeTextMaxSize = 30; fichaTexto.lineSpacing = 1.1f;
+        var rx = fichaTexto.rectTransform; rx.anchorMin = new Vector2(0f, 0.08f); rx.anchorMax = new Vector2(1f, 0.73f); rx.offsetMin = new Vector2(40f, 0f); rx.offsetMax = new Vector2(-40f, -20f);
+        var ayuda = Txt("Ayuda", vidrio.transform, "A / D o ← → cambian de imagen     E o Esc cierran", 21, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleCenter);
+        var ra = ayuda.rectTransform; ra.anchorMin = Vector2.zero; ra.anchorMax = new Vector2(1f, 0.08f); ra.offsetMin = new Vector2(20f, 6f); ra.offsetMax = new Vector2(-20f, 0f);
+    }
+
+    static Sprite spriteRedondo;
+    static Sprite SpriteRedondo()
+    {
+        if (spriteRedondo != null) return spriteRedondo;
+        const int tam = 64, radio = 22;
+        var tex = new Texture2D(tam, tam, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < tam; y++)
+            for (int x = 0; x < tam; x++)
+            {
+                float dx = Mathf.Max(radio - x - 0.5f, x + 0.5f - (tam - radio), 0f);
+                float dy = Mathf.Max(radio - y - 0.5f, y + 0.5f - (tam - radio), 0f);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(radio - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f)));
+            }
+        tex.Apply();
+        spriteRedondo = Sprite.Create(tex, new Rect(0, 0, tam, tam), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radio, radio, radio, radio));
+        return spriteRedondo;
     }
 
     // Aviso en el mundo: esfera aqua con la E y la palabra "Ver", sobre el kiosco
@@ -269,7 +355,7 @@ public class PantallaGaleria : MonoBehaviour
     // esfera de vidrio aqua con su aro de luz y un símbolo encima
     Image Orbe(string nombre, Transform padre, Vector2 ancla, Vector2 pos, float tam, string simbolo, int tamTexto)
     {
-        var img = Img(nombre, padre, orbe, Aqua);
+        var img = Img(nombre, padre, orbe, tinte);
         Colocar(img.rectTransform, ancla, pos, new Vector2(tam, tam));
         if (brillo != null)
         {
@@ -313,10 +399,10 @@ public class PantallaGaleria : MonoBehaviour
         return t;
     }
 
-    static void Contorno(Text t)
+    void Contorno(Text t)
     {
         var o = t.gameObject.AddComponent<Outline>();
-        o.effectColor = AzulMarino; o.effectDistance = new Vector2(2f, -2f);
+        o.effectColor = contorno; o.effectDistance = new Vector2(2f, -2f);
     }
 
     static void Colocar(RectTransform rt, Vector2 ancla, Vector2 pos, Vector2 tam)

@@ -81,9 +81,11 @@ public partial class AnimacionGel
                 else EmitirParticulas(dt);
             }
         }
-        pesoEmote = Suavizar(pesoEmote, emote >= 0 ? 1f : 0f, emote >= 0 ? 10f : 6f, dt);
+        if (montandoMoto) tMoto += dt;                                          // moto de Dark Aero (AnimacionGel.Moto.cs)
+        bool conPose = emote >= 0 || montandoMoto;
+        pesoEmote = Suavizar(pesoEmote, conPose ? 1f : 0f, conPose ? 10f : 6f, dt);
         if (pesoEmote < 0.001f) emoteMostrado = -1;
-        pose = emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
+        pose = montandoMoto ? PoseMoto(tMoto) : emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
         ActualizarParticulas(dt);
         ActualizarEstela(dt);                       // Bailar: pentagrama en espiral con notas
         ActualizarEnojo();                          // Enojado: la cabeza se pone roja arriba

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_carrusel_Carrusel_04
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: carrusel_Carrusel_04
+  zona: Mariposario
+  tipo: info
+  titulo: Morfo azul al amanecer
+  imagen: {fileID: 2800000, guid: 980fc5f0128e7694fa723ad9607246f8, type: 3}
+  descripcion: "Una mariposa azul transl\xFAcida, parecida a la morfo, flota sobre el pasto con la luz del sol de frente. El desenfoque suave y los destellos imitan las fotos de naturaleza en alta definici\xF3n de la \xE9poca. El azul de la morfo no viene de un pigmento: lo crean diminutas escamas que reflejan la luz, igual que un vidrio tornasolado."
+  colores: 
+  datoCurioso: 
+  pista: "Fotograf\xEDa el carrusel de pantallas que gira sobre el estanque del mariposario, o haz clic en una de sus pantallas."
+  orden: 44
+  versionTexto: 4
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

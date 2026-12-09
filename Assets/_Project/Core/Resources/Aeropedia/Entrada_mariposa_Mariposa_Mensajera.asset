@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_mariposa_Mariposa_Mensajera
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: mariposa_Mariposa Mensajera
+  zona: Mariposario
+  tipo: mariposa
+  titulo: Mariposa Mensajera
+  imagen: {fileID: 0}
+  descripcion: 
+  colores: "Verde cromo l\xEDquido."
+  datoCurioso: "Su cromo refleja el cielo: de lejos parece cambiar de tono seg\xFAn hacia d\xF3nde vuela."
+  pista: Usa la placa con E del mariposario para conocer a todas sus especies.
+  orden: 3
+  objetoEnEscena: 
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

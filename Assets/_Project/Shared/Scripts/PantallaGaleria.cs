@@ -17,6 +17,7 @@ public class PantallaGaleria : MonoBehaviour
     public Renderer lienzo;                                  // quad que muestra la imagen (hijo de este objeto)
     public Vector2 tamanoPantalla = new Vector2(1.6f, 1f);   // tamaño de la cara de la pantalla (m)
     public float segundosPorImagen = 7f;
+    public int imagenInicial;                                // con cuál empieza (varias pantallas no van sincronizadas)
 
     [Header("Interacción")]
     public float distanciaAviso = 3.5f;
@@ -58,7 +59,7 @@ public class PantallaGaleria : MonoBehaviour
         fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         CrearVisor();
         CrearAviso();
-        Mostrar(0);
+        Mostrar(imagenInicial);
     }
 
     // ------------------------------------------------------------------ imágenes
@@ -83,6 +84,8 @@ public class PantallaGaleria : MonoBehaviour
         }
         if (contador != null) contador.text = $"{indice + 1} / {imagenes.Length}";
         reloj = 0f;
+        // Aeropedia (HU-50): la imagen que el jugador mira de cerca queda registrada
+        if (estado == Estado.Entrando || estado == Estado.Viendo) CatalogoAeropedia.RegistrarImagenKiosco(tex);
     }
 
     public void Cambiar(int paso)
@@ -119,7 +122,7 @@ public class PantallaGaleria : MonoBehaviour
                 if (reloj >= segundosPorImagen) { reloj = 0f; Cambiar(1); }
                 bool cerca = JugadorCerca();
                 avisoAlfa = Mathf.MoveTowards(avisoAlfa, cerca ? 1f : 0f, dt * 5f);
-                if (cerca && teclado != null && teclado.eKey.wasPressedThisFrame) Entrar();
+                if (cerca && teclado != null && teclado.eKey.wasPressedThisFrame && !AeropediaHUD.EnUso) Entrar();
                 break;
 
             case Estado.Entrando:
@@ -191,6 +194,7 @@ public class PantallaGaleria : MonoBehaviour
         if (hudJugador != null) hudJugador.enabled = false;
         grupoVisor.blocksRaycasts = true;
         estado = Estado.Entrando; vuelo = 0f;
+        if (imagenes != null && imagenes.Length > 0) CatalogoAeropedia.RegistrarImagenKiosco(imagenes[indice]);   // Aeropedia (HU-50)
     }
 
     public void Salir()

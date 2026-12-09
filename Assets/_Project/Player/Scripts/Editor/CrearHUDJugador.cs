@@ -2,7 +2,7 @@
 // Menú de Unity: Glossy Horizons > Crear HUD del jugador
 // Crea Player/UI/HUD_Jugador.prefab con:
 //   - cuatro botones orbe abajo a la derecha: Color (abre Personalización), Emotes (abre Emotes),
-//     Cámara y Aeropedia (próximamente)
+//     Cámara (modo cámara, HU-45: CrearHUDJugador.Camara.cs) y Aeropedia (E12: CrearHUDJugador.Aeropedia.cs)
 //   - la ventana de Emotes (HU-06): 9 emotes en 3 x 3, tecla G y números 1 a 9
 //   - el cursor del mouse estilo Frutiger Aero
 //   - el panel de colores como ventana de Windows Vista / 7 (vidrio Aero, barra de direcciones,
@@ -14,7 +14,7 @@ using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.UI;
 
-public static class CrearHUDJugador
+public static partial class CrearHUDJugador
 {
     const string Sprites = "Assets/_Project/Player/UI/Sprites/";
     public const string RutaPrefab = "Assets/_Project/Player/UI/HUD_Jugador.prefab";
@@ -112,9 +112,8 @@ public static class CrearHUDJugador
         UnityEventTools.AddPersistentListener(botonEmotes.onClick, controlEmotes.Alternar);
         controlEmotes.avisoNoSePuede = AvisoFlotante(botonEmotes.transform, "¡Ahora no puedes hacer emotes!", fuente);
 
-        // Los demás todavía no tienen función: muestran "próximamente"
-        OrbeProximamente("BotonCamara", "¡Cámara próximamente!", hud.transform, fuente, spCamaraBurbuja, spCamaraPersonaje, spBrillo, new Vector2(-375f, 105f));
-        OrbeProximamente("BotonAeropedia", "¡Aeropedia próximamente!", hud.transform, fuente, spAeropediaBurbuja, spAeropediaPersonaje, spBrillo, new Vector2(-505f, 105f));
+        // Cámara (HU-45, épica E11): entra al modo cámara (tecla F)
+        CrearModoCamara(hud.transform, fuente, spCamaraBurbuja, spCamaraPersonaje, spBrillo, new Vector2(-375f, 105f));
 
         // ---------- Panel: ventana de vidrio Aero con fondo vivo ----------
         // Marco de vidrio Aero con el fondo vivo en la franja del título (aurora animada con cintas
@@ -371,6 +370,14 @@ public static class CrearHUDJugador
         Colocar(pistaE.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(560f, 34f));
         Sombra(pistaE);
         ventanaE.gameObject.SetActive(false);   // empieza cerrada
+
+        // ---------- Música: orbe arriba a la izquierda + ventana estilo iTunes (mismo vidrio Aero) ----------
+        CrearVentanaMusica(hud.transform, fuente, aurora, spVentana, spReflejo, spCerrarVista, spCampo, spCliente,
+                           spHerramientas, spDetalles, spBoton, spBotonAzul, spEmotesBurbuja, spBrillo, spColor);
+
+        // ---------- Aeropedia (épica E12): orbe + ventana estilo visor de fotos + aviso de registro nuevo (tecla Tab) ----------
+        CrearAeropedia(hud.transform, fuente, aurora, spVentana, spReflejo, spCerrarVista, spCampo, spCliente, spHerramientas,
+                       spDetalles, spBoton, spBotonAzul, spAeropediaBurbuja, spAeropediaPersonaje, spBrillo, spColor, new Vector2(-505f, 105f));
 
         // ---------- Guardar ----------
         var prefab = PrefabUtility.SaveAsPrefabAsset(hud, RutaPrefab, out bool ok);

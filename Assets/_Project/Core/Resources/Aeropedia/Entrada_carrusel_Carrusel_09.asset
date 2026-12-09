@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_carrusel_Carrusel_09
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: carrusel_Carrusel_09
+  zona: Mariposario
+  tipo: info
+  titulo: Remolino naranja
+  imagen: {fileID: 2800000, guid: af6e0876525652445beab5642f8554aa, type: 3}
+  descripcion: "Mariposas naranjas, flores y c\xEDrculos conc\xE9ntricos sobre ondas color durazno. Es el estilo Vectorflourish, pariente del Frutiger Aero dentro de la familia Frutiger, con formas suaves, remolinos y adornos florales dibujados con vectores. Se ve\xEDa en portadas de revistas, folletos y p\xE1ginas web de mediados de los 2000."
+  colores: 
+  datoCurioso: 
+  pista: "Fotograf\xEDa el carrusel de pantallas que gira sobre el estanque del mariposario, o haz clic en una de sus pantallas."
+  orden: 49
+  versionTexto: 4
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

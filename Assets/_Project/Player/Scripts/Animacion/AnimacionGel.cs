@@ -64,6 +64,10 @@ public partial class AnimacionGel : MonoBehaviour
 
     public bool Durmiendo => sueno > 0.5f;
 
+    /// <summary>Cinemáticas (la intro): velocidad con la que camina sin el control, y no dejarlo dormirse.</summary>
+    [System.NonSerialized] public float velocidadExterna;
+    [System.NonSerialized] public bool sinSueno;
+
     class Pieza
     {
         public Transform t;
@@ -99,6 +103,7 @@ public partial class AnimacionGel : MonoBehaviour
     Transform modelo;
     Vector3 escalaModelo;
     Pieza cabeza, cuerpo, manoI, manoD, pieI, pieD;
+    Pieza[] manos, pies;   // arreglos fijos: recorrerlos cada frame no genera basura de memoria
     Ojo[] ojos = new Ojo[0];
     Burbuja burbujaZzz, burbujaExcl;
 
@@ -124,6 +129,7 @@ public partial class AnimacionGel : MonoBehaviour
         cuerpo = Crear("Cuerpo", 0.05f);
         manoI = Crear("Brazo_L", 0.1f); manoD = Crear("Brazo_R", 0.1f);
         pieI = Crear("Pierna_L", 0.04f); pieD = Crear("Pierna_R", 0.04f);
+        manos = new[] { manoI, manoD }; pies = new[] { pieI, pieD };
         modelo = cuerpo != null ? cuerpo.t.parent : null;
         while (modelo != null && modelo.parent != transform) modelo = modelo.parent;
         if (modelo != null) escalaModelo = modelo.localScale;
@@ -265,7 +271,7 @@ public partial class AnimacionGel : MonoBehaviour
 
         // ---------- Leer el movimiento ----------
         bool controlActivo = ctrl != null && ctrl.Activo;
-        float velocidad = controlActivo ? ctrl.VelocidadHorizontal.magnitude : 0f;
+        float velocidad = controlActivo ? ctrl.VelocidadHorizontal.magnitude : velocidadExterna;
         bool enSuelo = !controlActivo || ctrl.EnSuelo;
         bool saltoAhora = controlActivo && ctrl.SaltoEsteFrame;
         bool enAire = !enSuelo && tiempoEnAire > 0.05f;
@@ -293,7 +299,7 @@ public partial class AnimacionGel : MonoBehaviour
         float pe = pesoEmote;
 
         // ---------- Dormir y despertar ----------
-        bool activo = velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco;
+        bool activo = sinSueno || velocidad > 0.05f || !enSuelo || saltoAhora || mirandoCamara || EnEmote || EnCharco || sosteniendoCamara || montandoMoto;
         if (activo)
         {
             if (Durmiendo) Despertar();
@@ -350,6 +356,7 @@ public partial class AnimacionGel : MonoBehaviour
         Vector3 aplastar = new Vector3(1f + s * 0.6f - estiraAire * 0.5f, (1f - s + estiraAire) * respira, 1f + s * 0.6f - estiraAire * 0.5f);
         aplastar = Vector3.Scale(aplastar, Vector3.Lerp(Vector3.one, pose.escala, pe));
         aplastar = Vector3.Scale(aplastar, AplastarCharco());                               // emote Gelatina (se derrite)
+        aplastarCamara = aplastar;                                                          // HU-45: la cámara en manos lo sigue
         // Mareado: vueltas del cuerpo entero (con Slerp, para que al terminar no "desgire")
         giroTodo = Quaternion.Slerp(Quaternion.identity, Quaternion.AngleAxis(pose.giro, Vector3.up), pe);
         if (modelo != null) modelo.localScale = Vector3.Scale(escalaModelo, aplastar);
@@ -375,7 +382,8 @@ public partial class AnimacionGel : MonoBehaviour
         //   caer    -> abierta en diagonal hacia arriba, agitándose
         float tiempoReal = Time.time;
         float radioCabeza = cabeza != null ? MitadAncho(cabeza.t) : 0.24f;
-        foreach (var m in new[] { manoI, manoD })
+        ActualizarManoTomada(dt);                   // HU-43: de la mano con otro habitante
+        foreach (var m in manos)
         {
             if (m == null) continue;
             float f = fase + (m.lado > 0 ? 0f : Mathf.PI);
@@ -424,20 +432,21 @@ public partial class AnimacionGel : MonoBehaviour
                 if (dirEmote.sqrMagnitude > 0.0001f)
                     objetivo = Quaternion.Slerp(objetivo, Quaternion.FromToRotation(eje, dirEmote.normalized), pe);
             }
+            AplicarManoTomada(m, ref off, ref objetivo);   // HU-43
             m.giroActual = Quaternion.Slerp(m.giroActual, objetivo, 1f - Mathf.Exp(-12f * dt));
 
             Mover(m, off, m.giroActual, aplastar, dt);
         }
 
         // ---------- Pies ----------
-        foreach (var p in new[] { pieI, pieD })
+        foreach (var p in pies)
         {
             if (p == null) continue;
             float f = fase + (p.lado > 0 ? Mathf.PI : 0f);
             Vector3 off = new Vector3(0f, Mathf.Max(0f, Mathf.Cos(f)) * alturaPaso, Mathf.Sin(f) * paso)
                         + new Vector3(0f, 0.06f, 0f) * pesoSubida                       // al subir los recoge
                         + new Vector3(p.lado * 0.05f, -0.07f, 0f) * pesoCaida;          // al caer cuelgan
-            off = Vector3.Lerp(off, p == pieD ? pose.pieD : pose.pieI, pe);         // emote (bailar, patalear)
+            off = Vector3.Lerp(off, p == pieD ? pose.pieD : pose.pieI, poseCamaraVisible ? 0f : pe);   // emote (bailar, patalear); con la cámara los pies siguen caminando
             Mover(p, off, Quaternion.identity, aplastar, dt);
         }
 
@@ -567,6 +576,7 @@ public partial class AnimacionGel : MonoBehaviour
         bool mostrarZzz = sueno > 0.6f && !mostrarExcl && !primeraPersona;
         Actualizar(burbujaZzz, mostrarZzz, dt, true);
         Actualizar(burbujaExcl, mostrarExcl, dt, false);
+        ActualizarDialogo(dt);                      // HU-42: burbuja con ícono al conversar
     }
 
     void Actualizar(Burbuja b, bool mostrar, float dt, bool flotar)

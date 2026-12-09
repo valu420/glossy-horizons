@@ -47,13 +47,21 @@ public partial class AnimacionGel
 
     // ---------- API (la usa PanelEmotesHUD) ----------
     /// Empieza un emote (0..8). Devuelve false si no se puede (en el aire o moviéndose).
-    public bool HacerEmote(int indice)
+    /// <summary>Se avisa cada vez que empieza un emote (aunque sea el mismo otra vez). Lo usa SonidosGel.</summary>
+    public event System.Action<int> EmoteEmpezado;
+
+    public bool HacerEmote(int indice) => HacerEmote(indice, false);
+
+    /// <param name="forzar">true: aunque el control esté apagado (cinemáticas como la intro).</param>
+    public bool HacerEmote(int indice, bool forzar)
     {
         if (indice < 0 || indice >= NombresEmotes.Length) return false;
         if (EnCharco) return false;                                         // en charco solo se sale con G
-        if (ctrl == null || !ctrl.Activo || !ctrl.EnSuelo || ctrl.VelocidadHorizontal.magnitude > 0.15f) return false;
+        if (!forzar && (ctrl == null || !ctrl.Activo || !ctrl.EnSuelo || ctrl.VelocidadHorizontal.magnitude > 0.15f)) return false;
+        EmoteEmpezado?.Invoke(indice);
         if (indice == 8) { EntrarCharco(); return true; }                   // Gelatina: se queda derretido
         emote = emoteMostrado = indice;
+        poseCamaraVisible = false;                                          // si venía bajando la cámara, el emote manda
         tEmote = 0f;
         siguienteParticula = 0f;
         quieto = 0f;
@@ -81,9 +89,13 @@ public partial class AnimacionGel
                 else EmitirParticulas(dt);
             }
         }
-        pesoEmote = Suavizar(pesoEmote, emote >= 0 ? 1f : 0f, emote >= 0 ? 10f : 6f, dt);
-        if (pesoEmote < 0.001f) emoteMostrado = -1;
-        pose = emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
+        // HU-45: sostener la cámara usa la misma mezcla que los emotes (ver AnimacionGel.Camara.cs)
+        if (montandoMoto) tMoto += dt;                                          // moto de Dark Aero (AnimacionGel.Moto.cs)
+        bool conPose = emote >= 0 || sosteniendoCamara || montandoMoto;
+        if (sosteniendoCamara) { tCamara += dt; poseCamaraVisible = true; }
+        pesoEmote = Suavizar(pesoEmote, conPose ? 1f : 0f, conPose ? (sosteniendoCamara ? 7f : 10f) : 6f, dt);
+        if (pesoEmote < 0.001f) { emoteMostrado = -1; poseCamaraVisible = sosteniendoCamara; }
+        pose = montandoMoto ? PoseMoto(tMoto) : poseCamaraVisible ? PoseCamara(tCamara) : emoteMostrado >= 0 ? CalcularPose(emoteMostrado, tEmote) : PoseNeutra();
         ActualizarParticulas(dt);
         ActualizarEstela(dt);                       // Bailar: pentagrama en espiral con notas
         ActualizarEnojo();                          // Enojado: la cabeza se pone roja arriba
@@ -131,7 +143,7 @@ public partial class AnimacionGel
                 p.giroCuerpo = Quaternion.AngleAxis(sw * 10f, Vector3.forward);
                 p.cabeza = new Vector3(sw * 0.06f, -b * 0.03f, 0f);
                 p.giroCabeza = Quaternion.AngleAxis(-sw * 8f, Vector3.forward);
-                foreach (int lado in new[] { -1, 1 })
+                for (int lado = -1; lado <= 1; lado += 2)
                 {
                     float arriba = 0.5f + 0.5f * Mathf.Sin(PI2 * 0.9f * t + (lado > 0 ? 0f : Mathf.PI));
                     Mano(ref p, lado, new Vector3(0.33f, yHombro - 0.05f + arriba * 0.3f, 0.04f), new Vector3(0.8f, -0.3f + arriba * 1.2f, 0f));
@@ -144,7 +156,7 @@ public partial class AnimacionGel
             case 2: // Aplaudir: manos que se juntan frente al pecho y saltitos
             {
                 float abierto = 0.5f + 0.5f * Mathf.Cos(PI2 * 3f * t);
-                foreach (int lado in new[] { -1, 1 })
+                for (int lado = -1; lado <= 1; lado += 2)
                     Mano(ref p, lado, new Vector3(0.035f + 0.07f * abierto, yHombro - 0.06f, frente), new Vector3(-0.6f, 0.35f, 0.7f));
                 p.elevar = Mathf.Abs(Mathf.Sin(PI2 * 1.5f * t)) * 0.05f;
                 p.ojosFelices = true;
@@ -167,7 +179,7 @@ public partial class AnimacionGel
                 float sw = Mathf.Sin(PI2 * 0.7f * t);
                 p.giroCuerpo = Quaternion.AngleAxis(sw * 7f, Vector3.forward);
                 p.giroCabeza = Quaternion.AngleAxis(sw * 10f, Vector3.forward);
-                foreach (int lado in new[] { -1, 1 })
+                for (int lado = -1; lado <= 1; lado += 2)
                     Mano(ref p, lado, new Vector3(0.06f, yHombro - 0.08f, frente), new Vector3(-0.8f, -0.1f, 0.6f));
                 p.abrirOjos = 0.15f;
                 break;
@@ -178,7 +190,7 @@ public partial class AnimacionGel
                 {
                     float u = t;
                     p.giro = 720f * (1f - (1f - u) * (1f - u));
-                    foreach (int lado in new[] { -1, 1 })
+                    for (int lado = -1; lado <= 1; lado += 2)
                         Mano(ref p, lado, new Vector3(0.38f, yHombro, 0f), new Vector3(1f, 0.15f, 0f));
                     p.elevar = Mathf.Sin(u * Mathf.PI) * 0.03f;
                     p.abrirOjos = 0.6f;
@@ -191,7 +203,7 @@ public partial class AnimacionGel
                     p.giroCuerpo = Quaternion.AngleAxis(Mathf.Sin(c) * 9f, Vector3.forward) * Quaternion.AngleAxis(Mathf.Cos(c) * 6f, Vector3.right);
                     p.cabeza = new Vector3(Mathf.Cos(c - 0.6f) * 0.07f, -0.02f, Mathf.Sin(c - 0.6f) * 0.07f);
                     p.giroCabeza = Quaternion.AngleAxis(Mathf.Sin(c - 0.6f) * 12f, Vector3.forward);
-                    foreach (int lado in new[] { -1, 1 })
+                    for (int lado = -1; lado <= 1; lado += 2)
                     {
                         Mano(ref p, lado, new Vector3(0.27f, yHombro - 0.12f + Mathf.Sin(c + lado) * 0.03f, 0.02f), new Vector3(0.45f, -1f, 0.1f));
                         Vector3 pie = new Vector3(0f, Mathf.Max(0f, Mathf.Sin(c * 0.5f + (lado > 0 ? 0f : Mathf.PI))) * 0.04f, 0f);
@@ -205,7 +217,7 @@ public partial class AnimacionGel
             {
                 p.cuerpo = new Vector3(Mathf.Sin(t * 35f) * 0.01f, -Mathf.Abs(Mathf.Sin(PI2 * 1.5f * t)) * 0.02f, 0f);
                 p.giroCuerpo = Quaternion.AngleAxis(8f, Vector3.right);
-                foreach (int lado in new[] { -1, 1 })
+                for (int lado = -1; lado <= 1; lado += 2)
                 {
                     Mano(ref p, lado, new Vector3(0.32f, yHombro + 0.04f + Mathf.Sin(t * 30f + lado) * 0.025f, 0.08f), new Vector3(0.45f, 0.9f, 0.15f));
                     Vector3 pie = new Vector3(0f, Mathf.Max(0f, Mathf.Sin(PI2 * 1.5f * t + (lado > 0 ? 0f : Mathf.PI))) * 0.09f, 0f);
@@ -221,7 +233,7 @@ public partial class AnimacionGel
                 p.cuerpo = new Vector3(0f, 0f, -0.08f * Mathf.SmoothStep(0f, 1f, u));
                 p.cabeza = p.cuerpo;
                 p.giroCuerpo = Quaternion.AngleAxis(-8f, Vector3.right);
-                foreach (int lado in new[] { -1, 1 })
+                for (int lado = -1; lado <= 1; lado += 2)
                     Mano(ref p, lado, new Vector3(rCab + 0.22f, yCabeza + 0.02f, -0.04f), new Vector3(0.75f, 0.65f, 0f));
                 p.ojosGrandes = 1.35f;
                 break;
@@ -449,7 +461,7 @@ public partial class AnimacionGel
                     var cam = Camera.main;
                     Vector3 der = cam != null ? cam.transform.right : transform.right;
                     Vector3 centro = (manoI.t.position + manoD.t.position) * 0.5f + Vector3.up * 0.04f;
-                    foreach (float lado in new[] { -1f, 1f })
+                    for (float lado = -1f; lado <= 1f; lado += 2f)
                     {
                         var onda = Emitir(spOndas, centro + der * (lado * 0.12f), der * (lado * 0.35f) + Vector3.up * 0.05f, 0.55f, 1.15f, 0f);
                         if (onda != null) onda.sr.flipX = lado < 0f;

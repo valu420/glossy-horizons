@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_Vestidor_03_Frutiger6
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_Vestidor_03_Frutiger6
+  zona: Hub
+  tipo: info
+  titulo: Ola de cristal
+  imagen: {fileID: 2800000, guid: eef7b969ae39f1948b0d62fd741f2f03, type: 3}
+  descripcion: "Una ola cristalina atraviesa una ciudad de vidrio azul, con una gran esfera transparente y pasto fresco al frente. Vidrio, reflejos y azul cielo son los ingredientes de Windows Aero, cuyo nombre se explicaba como Aut\xE9ntico, En\xE9rgico, Reflectivo y Abierto. Esa misma transparencia es la que usan las ventanas de esta Aeropedia."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes del kiosco del vestidor, en el Glossy Hub. Ac\xE9rcate y presiona E."
+  orden: 7
+  versionTexto: 4
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14

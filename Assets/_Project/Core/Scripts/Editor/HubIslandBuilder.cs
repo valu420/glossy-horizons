@@ -34,7 +34,7 @@ namespace GlossyHorizons.Core.EditorTools
         static readonly List<Vector2> pathCircles = new List<Vector2>();
 
         // Acantilado y mar
-        const float SeaDrop = 6f;       // el mar queda 6 m bajo la superficie
+        const float SeaDrop = 3.5f;     // el mar queda 3.5 m bajo la superficie (igual que LookFrutiger.Mirador)
         const float CliffDepth = 11f;   // el acantilado llega 5 m bajo el mar
         const float CliffInset = 4.5f;  // cuánto se mete hacia dentro al bajar
         const float Step = 1.6f;
@@ -359,7 +359,7 @@ namespace GlossyHorizons.Core.EditorTools
                 if (picked.Count % 2 == 0)
                 {
                     float s = 1.2f + (float)rng.NextDouble() * 1.6f;
-                    var rock = Prim(PrimitiveType.Sphere, "Roca", deco, new Vector3(q2.x, s * 0.2f, q2.y), new Vector3(s * 1.3f, s * 0.8f, s), mRockDeco, null, false);
+                    var rock = Prim(PrimitiveType.Sphere, "Roca", deco, new Vector3(q2.x, s * 0.2f, q2.y), new Vector3(s * 1.3f, s * 0.8f, s), mRockDeco, null, true);
                     rock.transform.localRotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
                 }
                 else

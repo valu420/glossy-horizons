@@ -44,6 +44,38 @@ public class NavegacionIsla : MonoBehaviour
         }
     }
 
+    // ---- HU-44: dónde se puede jugar a perseguirse (pasto y plazas abiertas)
+    [Header("Zonas abiertas (HU-44)")]
+    [Tooltip("Margen extra alrededor del lobby (el primer punto de interés) donde no se juega")]
+    public float margenLobby = 3f;
+    [Tooltip("Radio alrededor de cada kiosco (objetos raíz 'Pantalla_...') donde no se juega")]
+    public float radioKiosco = 7f;
+    Vector3[] kioscos;
+
+    /// <summary>True si el punto está en zona abierta: fuera del lobby y lejos de los kioscos.</summary>
+    public bool ZonaAbierta(Vector3 p)
+    {
+        if (kioscos == null)
+        {
+            var lista = new System.Collections.Generic.List<Vector3>();
+            foreach (var go in gameObject.scene.GetRootGameObjects())
+                if (go.name.StartsWith("Pantalla_")) lista.Add(go.transform.position);
+            kioscos = lista.ToArray();
+        }
+        if (puntosInteres.Length > 0)
+        {
+            float r = (radiosInteres.Length > 0 ? radiosInteres[0] : 20f) + margenLobby;
+            var d = p - puntosInteres[0]; d.y = 0f;
+            if (d.sqrMagnitude < r * r) return false;
+        }
+        foreach (var k in kioscos)
+        {
+            var d = p - k; d.y = 0f;
+            if (d.sqrMagnitude < radioKiosco * radioKiosco) return false;
+        }
+        return true;
+    }
+
     void OnDestroy()
     {
         if (instancia.valid) instancia.Remove();

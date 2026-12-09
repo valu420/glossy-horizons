@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8151422d826b9d14ba78365ea209bd1f, type: 3}
+  m_Name: Entrada_kiosco_Vestidor_01_Frutiger4
+  m_EditorClassIdentifier: Assembly-CSharp::EntradaAeropedia
+  id: kiosco_Vestidor_01_Frutiger4
+  zona: Hub
+  tipo: info
+  titulo: Peces en el valle
+  imagen: {fileID: 2800000, guid: d059e2b8f931d8e438860fa73f54db4f, type: 3}
+  descripcion: "Peces payaso nadan dentro de burbujas sobre un valle soleado. Mezclar el agua con el cielo y el pasto es uno de los juegos favoritos del Frutiger Aero: los elementos se cruzan como en un sue\xF1o. Aun as\xED, todo se ve tan limpio y real como una foto de alta definici\xF3n, que en esos a\xF1os era la gran novedad de las pantallas."
+  colores: 
+  datoCurioso: 
+  pista: "Una de las im\xE1genes del kiosco del vestidor, en el Glossy Hub. Ac\xE9rcate y presiona E."
+  orden: 5
+  versionTexto: 4
+  objetoEnEscena: 
+  seguirObjetivo: 0
+  alturaIcono: 1.2
+  distanciaAviso: 9
+  distanciaFoto: 14
